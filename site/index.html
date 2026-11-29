@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cortex Clips — cortes automáticos dos seus vídeos para Reels, Shorts e TikTok</title>
+<meta name="description" content="App gratuito para Windows que transforma seus vídeos longos em cortes verticais com legenda e publica nas suas contas do Facebook, Instagram, YouTube e TikTok.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="">CORTEX CLIPS</a>
+  <nav class="links">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="suporte.html">Suporte</a>
+    <a href="privacidade.html">Privacidade</a>
+    <a href="termos.html">Termos</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <img src="assets/icon.png" alt="Ícone do Cortex Clips">
+  <h1>Seus vídeos longos viram <span>cortes prontos</span></h1>
+  <p class="lead">O Cortex Clips encontra os melhores trechos dos <b>seus</b> vídeos, recorta em formato vertical, coloca legenda e publica nas <b>suas</b> contas do Facebook, Instagram, YouTube e TikTok. Gratuito, para Windows.</p>
+  <a class="btn" id="dl" href="https://github.com/darkkneti98-commits/cortex-clips/releases/latest">⬇ Baixar para Windows</a>
+  <p class="small" id="dl-info">Windows 10 ou 11, 64 bits · grátis · código aberto</p>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card"><h3>✂ Corta sozinho</h3><p>Analisa o vídeo, acha as cenas e os momentos mais fortes e gera cortes verticais no tamanho que você escolher.</p></div>
+    <div class="card"><h3>💬 Legenda automática</h3><p>Transcreve a fala no seu próprio computador e queima a legenda no vídeo, no formato 9:16.</p></div>
+    <div class="card"><h3>📅 Agenda e publica</h3><p>Publica pelas APIs oficiais nas contas que você conectar, nos horários que você escolher.</p></div>
+    <div class="card"><h3>🔒 Fica no seu PC</h3><p>Vídeos, contas e chaves ficam no seu computador. O Cortex Clips não tem servidor que guarde seus dados.</p></div>
+  </div>
+</div>
+
+<section id="como-funciona"><div class="wrap">
+  <h2>Como funciona</h2>
+  <ol class="steps">
+    <li><b>Instale:</b> baixe o instalador e dê dois cliques. Não precisa de administrador nem de Python; tudo vem dentro.</li>
+    <li><b>Importe:</b> arraste os seus vídeos para o app, escolha uma pasta do PC ou cole o link direto de um arquivo de vídeo seu.</li>
+    <li><b>Revise:</b> o app sugere os cortes; você aprova, ajusta título, legenda e capa.</li>
+    <li><b>Conecte suas contas:</b> entre com a sua conta do Facebook/Instagram, Google (YouTube) ou TikTok, pela tela oficial de cada rede. Você pode desconectar quando quiser.</li>
+    <li><b>Publique:</b> escolha publicar agora ou agendar. Você vê tudo no calendário.</li>
+  </ol>
+  <p class="note">Use o Cortex Clips só com vídeos que são seus ou que você tem autorização para publicar. Repostar conteúdo de outras pessoas sem permissão viola os direitos autorais e as regras de cada rede social.</p>
+</div></section>
+
+<section id="instalar"><div class="wrap">
+  <h2>Instalação</h2>
+  <ol class="steps">
+    <li>Clique em <b>Baixar para Windows</b> (arquivo <code>CortexClips-Setup.exe</code>, cerca de 200 MB).</li>
+    <li>Abra o arquivo. Se aparecer <i>"O Windows protegeu o computador"</i>, clique em <b>Mais informações → Executar assim mesmo</b>. O aviso aparece porque o instalador ainda não tem assinatura digital paga.</li>
+    <li>Ao terminar, o Cortex Clips abre no seu navegador. Mantenha a janelinha preta aberta enquanto usa.</li>
+  </ol>
+  <p class="small">Para desinstalar: Configurações do Windows → Aplicativos → Cortex Clips → Desinstalar.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Cortex Clips</span>
+  <a href="privacidade.html">Política de Privacidade</a>
+  <a href="termos.html">Termos de Uso</a>
+  <a href="suporte.html">Suporte</a>
+  <a href="https://github.com/darkkneti98-commits/cortex-clips">Código-fonte</a>
+  <a href="en/">English</a>
+</div></footer>
+
+<script>
+// troca o botão pelo link direto do instalador mais recente
+fetch("https://api.github.com/repos/darkkneti98-commits/cortex-clips/releases/latest")
+  .then(r => r.ok ? r.json() : null)
+  .then(d => {
+    const a = d && (d.assets || []).find(x => x.name.endsWith(".exe"));
+    if (!a) return;
+    document.getElementById("dl").href = a.browser_download_url;
+    document.getElementById("dl-info").textContent =
+      `Versão ${d.tag_name.replace(/^v/, "")} · ${Math.round(a.size / 1048576)} MB · Windows 10 ou 11, 64 bits · grátis`;
+  }).catch(() => {});
+</script>
+</body>
+</html>

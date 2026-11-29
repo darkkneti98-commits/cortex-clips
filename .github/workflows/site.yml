@@ -1,0 +1,46 @@
+# Publica a pasta site/ no GitHub Pages: https://darkkneti98-commits.github.io/cortex-clips/
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Links internos
+        run: |
+          cd site
+          bad=0
+          for f in $(find . -name '*.html'); do
+            d=$(dirname "$f")
+            for l in $(grep -oE '(href|src)="[^"#]+' "$f" | sed -E 's/^(href|src)="//' | grep -v '://'); do
+              t="$d/$l"; [ -d "$t" ] && t="$t/index.html"
+              [ -e "$t" ] || { echo "quebrado: $f -> $l"; bad=1; }
+            done
+          done
+          exit $bad
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

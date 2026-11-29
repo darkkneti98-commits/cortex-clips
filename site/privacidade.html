@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Política de Privacidade — Cortex Clips</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="">CORTEX CLIPS</a>
+  <nav class="links">
+    <a href="./">Início</a>
+    <a href="suporte.html">Suporte</a>
+    <a href="privacidade.html" aria-current="page">Privacidade</a>
+    <a href="termos.html">Termos</a>
+  </nav>
+</div></header>
+
+<main class="wrap doc">
+  <h1>Política de Privacidade</h1>
+  <p class="updated">Última atualização: 29 de novembro de 2026</p>
+  <div class="langs"><a href="en/privacy.html">Read in English</a></div>
+
+  <p>O Cortex Clips é um aplicativo gratuito para Windows que corta, legenda e publica vídeos do próprio usuário. Esta política explica quais dados o aplicativo usa, para quê, onde eles ficam e como você pode apagá-los. Ela segue a Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).</p>
+
+  <h2>1. Resumo</h2>
+  <ul>
+    <li>O Cortex Clips roda <b>no seu computador</b>. Seus vídeos, suas contas conectadas e as configurações ficam salvos na pasta do aplicativo no seu PC.</li>
+    <li>O desenvolvedor do Cortex Clips <b>não tem servidor que receba, guarde ou analise</b> seus vídeos, suas contas ou seus dados de uso. O aplicativo não tem rastreamento, anúncios nem estatísticas de uso.</li>
+    <li>Os dados só saem do seu computador quando <b>você</b> manda: para publicar nas redes que conectou ou para usar um serviço opcional que você mesmo configurou.</li>
+    <li>Não vendemos, alugamos nem compartilhamos dados de ninguém.</li>
+  </ul>
+
+  <h2>2. Dados que o aplicativo usa</h2>
+  <table>
+    <tr><th>Dado</th><th>Para quê</th><th>Onde fica</th></tr>
+    <tr><td>Vídeos que você importa e os cortes gerados</td><td>Analisar, cortar, legendar e publicar</td><td>No seu PC (pasta <code>storage</code> do app)</td></tr>
+    <tr><td>Áudio dos vídeos</td><td>Gerar a legenda automática. A transcrição é feita no próprio computador (modelo Whisper local)</td><td>No seu PC</td></tr>
+    <tr><td>Chaves de acesso (tokens) das contas que você conecta</td><td>Publicar e ler os resultados nas suas contas</td><td>No seu PC, <b>criptografadas</b> no banco de dados do app</td></tr>
+    <tr><td>Nome e ID das suas páginas, canais e perfis</td><td>Mostrar onde o vídeo será publicado</td><td>No seu PC</td></tr>
+    <tr><td>Métricas das suas publicações (visualizações, curtidas, comentários)</td><td>Mostrar seus resultados e sugerir horários</td><td>No seu PC</td></tr>
+    <tr><td>Títulos, legendas e agendamentos que você cria</td><td>Publicar nos horários escolhidos</td><td>No seu PC</td></tr>
+  </table>
+
+  <h2>3. Contas que você pode conectar</h2>
+  <p>Você conecta cada conta pela tela oficial de login da rede social e pode desconectar a qualquer momento. O aplicativo pede apenas as permissões necessárias:</p>
+  <h3>Facebook e Instagram (Meta)</h3>
+  <p>Listar as páginas e contas do Instagram que você administra; publicar vídeos, Reels, títulos, descrições e capas nelas; ler as métricas dessas publicações; ler os comentários e, <b>se você ligar essa opção</b>, publicar um comentário fixo e responder comentários nas suas próprias publicações.</p>
+  <h3>YouTube (Google)</h3>
+  <p>Enviar vídeos para o seu canal (<code>youtube.upload</code>) e ler os dados do canal e as estatísticas dos vídeos enviados (<code>youtube.readonly</code>).</p>
+  <p>O uso e a transferência, pelo Cortex Clips, de informações recebidas das APIs do Google seguem a <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado. O Cortex Clips usa os serviços da API do YouTube; ao conectar o YouTube você concorda com os <a href="https://www.youtube.com/t/terms">Termos de Serviço do YouTube</a>, e os dados tratados pelo Google seguem a <a href="https://policies.google.com/privacy">Política de Privacidade do Google</a>.</p>
+  <h3>TikTok</h3>
+  <p>Ler as informações básicas do seu perfil (<code>user.info.basic</code>: nome e foto) e enviar ou publicar vídeos na sua conta (<code>video.upload</code>, <code>video.publish</code>). O aplicativo consulta as opções de privacidade permitidas na sua conta e só usa uma delas. Enquanto o Cortex Clips não for aprovado pelo TikTok para publicação direta, os vídeos vão como rascunho para a caixa de entrada do seu app do TikTok, e é você quem termina a publicação lá.</p>
+  <p>Os dados enviados a cada rede passam a seguir também a política de privacidade dessa rede: <a href="https://www.facebook.com/privacy/policy">Meta</a>, <a href="https://policies.google.com/privacy">Google</a>, <a href="https://www.tiktok.com/legal/privacy-policy">TikTok</a>.</p>
+
+  <h2>4. Serviços opcionais que você mesmo configura</h2>
+  <ul>
+    <li><b>Textos com inteligência artificial:</b> se você cadastrar a sua própria chave do Google Gemini ou de um serviço compatível com OpenAI, o app envia a esse serviço trechos da transcrição e informações do vídeo para sugerir títulos e legendas. Esse envio segue os termos do serviço que você escolheu. Sem chave, o app monta os textos com modelos prontos, sem enviar nada.</li>
+    <li><b>Links de afiliado da Shopee:</b> se você cadastrar suas credenciais do programa de afiliados, o app consulta a API da Shopee para buscar produtos e gerar seus links.</li>
+  </ul>
+
+  <h2>5. Este site</h2>
+  <p>Este site é hospedado pelo GitHub Pages e não usa cookies nem rastreadores próprios. Ao abrir a página inicial, o seu navegador consulta a API pública do GitHub para mostrar a versão mais recente do instalador, e o download é feito pelo GitHub. O GitHub pode registrar dados técnicos como o endereço IP, conforme a <a href="https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement">declaração de privacidade do GitHub</a>.</p>
+
+  <h2 id="excluir">6. Como apagar seus dados</h2>
+  <p>Como os dados ficam no seu computador, você tem controle total sobre eles:</p>
+  <ol>
+    <li><b>Desconectar uma conta:</b> no Cortex Clips, abra <b>Redes sociais</b> e clique em <b>Remover</b> na conta. A conta e a chave de acesso dela são apagadas do seu PC.</li>
+    <li><b>Revogar o acesso na própria rede:</b>
+      <a href="https://www.facebook.com/settings?tab=business_tools">Facebook → Integrações comerciais</a>,
+      <a href="https://myaccount.google.com/permissions">Google → Apps com acesso à sua conta</a>,
+      TikTok → Configurações e privacidade → Segurança → Apps e serviços.</li>
+    <li><b>Apagar tudo:</b> desinstale o Cortex Clips (Configurações do Windows → Aplicativos) e apague a pasta <code>%LOCALAPPDATA%\Programs\Cortex Clips</code>. A pasta <code>storage</code>, com seus vídeos e o banco de dados, não é apagada na desinstalação para você não perder trabalho por acidente.</li>
+  </ol>
+  <p>O desenvolvedor não guarda nenhum dado seu, então não há nada a apagar do nosso lado. Se mesmo assim quiser confirmar, abra um pedido na <a href="suporte.html">página de suporte</a>.</p>
+
+  <h2>7. Segurança</h2>
+  <p>As chaves de acesso ficam criptografadas no banco de dados local, com uma chave secreta gerada no seu computador na primeira vez que o app abre. A interface do aplicativo só responde no próprio computador (endereço local) e exige um token de acesso. Mantenha o Windows atualizado e não compartilhe a pasta do aplicativo.</p>
+
+  <h2>8. Crianças</h2>
+  <p>O Cortex Clips não é destinado a menores de 13 anos, e as redes sociais conectadas têm suas próprias idades mínimas.</p>
+
+  <h2>9. Seus direitos (LGPD)</h2>
+  <p>Você pode, a qualquer momento, acessar, corrigir, exportar ou apagar os dados que estão no seu computador usando o próprio aplicativo ou apagando a pasta dele. Para dúvidas sobre esta política ou sobre seus direitos, use o canal da <a href="suporte.html">página de suporte</a>.</p>
+
+  <h2>10. Mudanças nesta política</h2>
+  <p>Se o aplicativo passar a tratar dados de outra forma, esta página será atualizada antes, com a nova data no topo. Mudanças importantes também serão avisadas nas notas da nova versão.</p>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Cortex Clips</span>
+  <a href="privacidade.html">Política de Privacidade</a>
+  <a href="termos.html">Termos de Uso</a>
+  <a href="suporte.html">Suporte</a>
+  <a href="en/privacy.html">English</a>
+</div></footer>
+</body>
+</html>

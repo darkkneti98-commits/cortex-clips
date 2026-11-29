@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cortex Clips — automatic clips of your videos for Reels, Shorts and TikTok</title>
+<meta name="description" content="Free Windows app that turns your long videos into captioned vertical clips and publishes them to your Facebook, Instagram, YouTube and TikTok accounts.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="../assets/icon.png" alt="">CORTEX CLIPS</a>
+  <nav class="links">
+    <a href="#how">How it works</a>
+    <a href="support.html">Support</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <img src="../assets/icon.png" alt="Cortex Clips icon">
+  <h1>Your long videos become <span>ready-to-post clips</span></h1>
+  <p class="lead">Cortex Clips finds the best moments in <b>your</b> videos, crops them to vertical format, adds captions and publishes them to <b>your</b> Facebook, Instagram, YouTube and TikTok accounts. Free, for Windows.</p>
+  <a class="btn" id="dl" href="https://github.com/darkkneti98-commits/cortex-clips/releases/latest">⬇ Download for Windows</a>
+  <p class="small" id="dl-info">Windows 10 or 11, 64-bit · free · open source</p>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card"><h3>✂ Cuts automatically</h3><p>Analyzes the video, finds scenes and strong moments and generates vertical clips at the length you choose.</p></div>
+    <div class="card"><h3>💬 Automatic captions</h3><p>Transcribes speech on your own computer and burns captions into the 9:16 video.</p></div>
+    <div class="card"><h3>📅 Schedules and publishes</h3><p>Publishes through the official APIs to the accounts you connect, at the times you choose.</p></div>
+    <div class="card"><h3>🔒 Stays on your PC</h3><p>Videos, accounts and keys stay on your computer. Cortex Clips has no server that stores your data.</p></div>
+  </div>
+</div>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Install:</b> download the installer and double-click it. No admin rights or Python needed; everything is included.</li>
+    <li><b>Import:</b> drag your videos into the app, pick a folder on your PC or paste a direct link to a video file of yours.</li>
+    <li><b>Review:</b> the app suggests clips; you approve them and adjust title, caption and cover.</li>
+    <li><b>Connect your accounts:</b> sign in with your Facebook/Instagram, Google (YouTube) or TikTok account on each network's official screen. You can disconnect at any time.</li>
+    <li><b>Publish:</b> post now or schedule it. Everything shows on the calendar.</li>
+  </ol>
+  <p class="note">Only use Cortex Clips with videos you own or are authorized to publish. Reposting other people's content without permission violates copyright and each network's rules.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Cortex Clips</span>
+  <a href="privacy.html">Privacy Policy</a>
+  <a href="terms.html">Terms of Service</a>
+  <a href="support.html">Support</a>
+  <a href="https://github.com/darkkneti98-commits/cortex-clips">Source code</a>
+  <a href="../">Português</a>
+</div></footer>
+
+<script>
+fetch("https://api.github.com/repos/darkkneti98-commits/cortex-clips/releases/latest")
+  .then(r => r.ok ? r.json() : null)
+  .then(d => {
+    const a = d && (d.assets || []).find(x => x.name.endsWith(".exe"));
+    if (!a) return;
+    document.getElementById("dl").href = a.browser_download_url;
+    document.getElementById("dl-info").textContent =
+      `Version ${d.tag_name.replace(/^v/, "")} · ${Math.round(a.size / 1048576)} MB · Windows 10 or 11, 64-bit · free`;
+  }).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,25 +1,24 @@
-# CORTEX CLIPS v2.0
+# Cortex Clips
 
-Central de operações para **vários perfis dark**: importa vídeos, analisa com IA, corta os melhores trechos,
-renderiza em 9:16 com template/legenda/logo, gera textos por rede, agenda nos melhores horários e publica
-pelas **APIs oficiais** (ou prepara a publicação assistida). Roda 100% no seu Windows.
+**App gratuito para Windows que transforma os seus vídeos longos em cortes verticais com legenda e publica nas suas contas do Facebook, Instagram, YouTube e TikTok.** Roda no seu computador: vídeos, contas e chaves ficam no seu PC.
+
+🌐 Site: https://darkkneti98-commits.github.io/cortex-clips/ · [Privacidade](https://darkkneti98-commits.github.io/cortex-clips/privacidade.html) · [Termos](https://darkkneti98-commits.github.io/cortex-clips/termos.html) · [Suporte](https://darkkneti98-commits.github.io/cortex-clips/suporte.html) · [English](https://darkkneti98-commits.github.io/cortex-clips/en/)
+
+> Use só com vídeos que são seus ou que você tem autorização para publicar.
 
 ---
 
-## 1. Instalação (uma vez)
+## 1. Instalação
 
-1. Extraia a pasta `CORTEX_CLIPS` em um local fixo (ex.: `C:\CortexClips`). Evite pastas sincronizadas (OneDrive).
-2. Dê dois cliques em **`INSTALAR.bat`**. Ele:
-   - verifica o Python 3.11+ (instala com `winget` se faltar);
-   - cria o ambiente `.venv` e instala as dependências (`requirements.txt`);
-   - baixa o **FFmpeg** para `tools\ffmpeg` (ou usa o do PATH);
-   - cria o `.env` com chaves de segurança aleatórias e o banco SQLite;
-   - cria o atalho “Cortex Clips” na área de trabalho.
-3. Pronto. Node.js **não** é necessário — a interface já vem compilada em `frontend\dist`.
+1. Baixe **`CortexClips-Setup-<versão>.exe`** na página de [Releases](https://github.com/darkkneti98-commits/cortex-clips/releases/latest).
+2. Abra o arquivo. Se o Windows mostrar *"O Windows protegeu o computador"*, clique em **Mais informações → Executar assim mesmo** (o instalador ainda não tem assinatura digital paga).
+3. O instalador já traz Python, FFmpeg e todas as dependências. Não pede administrador; instala em `%LOCALAPPDATA%\Programs\Cortex Clips`.
+
+O instalador é montado e testado automaticamente num Windows do GitHub Actions a cada mudança (`.github/workflows/release.yml`).
 
 ## 2. Uso diário
 
-Clique em **`INICIAR_CORTEX_CLIPS.bat`** (ou no atalho). Ele verifica Python, dependências e FFmpeg,
+Abra o atalho **Cortex Clips** no Menu Iniciar (quem roda pelo código-fonte usa `INICIAR_CORTEX_CLIPS.bat`). Ele verifica Python, dependências e FFmpeg,
 inicia o servidor e abre `http://localhost:8765`. Mantenha a janela preta aberta; feche-a para desligar.
 
 A navegação fica na barra lateral, em 11 telas agrupadas. No topo das telas de produção aparece o **fluxo de trabalho**
