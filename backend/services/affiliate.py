@@ -1,7 +1,7 @@
 """Links de afiliado da Shopee nos Reels do Facebook (v2.4.6; buscas e filtros ajustados na v2.4.7).
 
-* Catálogo: busca produtos da série na Shopee (mais vendidos), fica só com os de boa avaliação e vendas,
-  e cujo nome cita a série. Produtos novos entram como "pendente" até você aprovar em /afiliados.
+* Catálogo: busca na Shopee os termos que o usuário definir (mais vendidos), fica só com os de boa avaliação
+  e cujo nome tem os termos obrigatórios do perfil. Produtos novos entram como "pendente" até você aprovar em /afiliados.
 * Comentário: em 1 a cada N Reels publicados, depois da pergunta, a Página comenta o link de um
   produto aprovado (link curto com etiqueta do post, para saber qual vídeo vendeu).
 * Vendas: lê o relatório de conversões e soma a comissão por post.
@@ -24,41 +24,31 @@ from backend.services import settings
 
 log = get_logger("afiliados")
 
-# Buscas que trazem produto da série (testadas na Shopee BR em 28/11/2026)
-KEYWORDS = [
-    "uma familia da pesada", "family guy caneca", "family guy camiseta", "family guy boneco",
-    "stewie griffin boneco", "stewie griffin camiseta", "peter griffin camiseta", "family guy funko",
-    "family guy chaveiro", "familia da pesada quadro", "brian griffin boneco",
-]
-OLD_KEYWORDS = ["familia da pesada", "family guy", "stewie griffin", "peter griffin", "brian griffin"]
+# O usuário define as buscas e os termos que o nome do produto precisa ter (ex.: o tema do perfil).
+KEYWORDS: list[str] = []
 
 DEFAULT_CONFIG = {
     "enabled": False,
     "every_n": 4,  # 1 link a cada 4 Reels
     "keywords": KEYWORDS,
+    "must_include": [],  # termos que o nome do produto precisa ter (vazio = qualquer produto da busca)
     "min_rating": 4.5,  # produto sem avaliação ainda (nota 0) passa; você decide na aprovação
     "min_sales": 0,  # no nicho da série quase tudo vende pouco: 20 vendas barrava tudo
     "require_approval": True,
     "max_age_h": 6,  # só comenta em Reel publicado há pouco
 }
-SERIES = re.compile(r"(fam[ií]lia da pesada|family\s*guy|stewie|peter griffin|brian griffin|quahog)", re.I)
-# DVD/"todas as temporadas" costuma ser pirataria; o resto é homônimo (livro, disco de outro Peter Griffin)
+# DVD/"todas as temporadas" costuma ser pirataria; o resto filtra itens que não são produto físico de fã
 EXCLUDE = re.compile(r"\b(dvd|blu-?ray|temporadas?|box|cds?|vinil|lp|compacto|livro|manual|medicine|xbox|ps[2-5]|"
                      r"playstation|game|fortnite|romance)\b", re.I)
 TEMPLATES = [
-    "🛒 Achado pros fãs: {name}\n👉 {link}\n(link de afiliado)",
-    "Pra quem é fã de verdade 😂 {name}\n👉 {link}\n(link de afiliado)",
+    "🛒 Achado do dia: {name}\n👉 {link}\n(link de afiliado)",
+    "Pra quem curte esse conteúdo 😉 {name}\n👉 {link}\n(link de afiliado)",
     "Olha o que eu achei na Shopee: {name}\n👉 {link}\n(link de afiliado)",
 ]
 
 
 def config() -> dict:
-    cfg = {**DEFAULT_CONFIG, **(settings.get("affiliate") or {})}
-    if cfg["keywords"] == OLD_KEYWORDS:  # v2.4.6 vinha com buscas que quase não achavam produto
-        cfg["keywords"] = list(KEYWORDS)
-    if cfg.get("min_sales") == 20:
-        cfg["min_sales"] = 0
-    return cfg
+    return {**DEFAULT_CONFIG, **(settings.get("affiliate") or {})}
 
 
 def blocked_shops() -> set[str]:
@@ -93,7 +83,10 @@ def unblock_shop(shop: str) -> None:
 
 
 def relevant(p: dict, cfg: dict) -> bool:
-    if not SERIES.search(p["name"]) or EXCLUDE.search(p["name"]):
+    terms = [t.lower() for t in cfg.get("must_include") or [] if t.strip()]
+    if terms and not any(t in p["name"].lower() for t in terms):
+        return False
+    if EXCLUDE.search(p["name"]):
         return False
     if _shop_key(p.get("shop", "")) in blocked_shops():
         return False
@@ -109,6 +102,7 @@ def save_config(values: dict) -> dict:
             cur[k] = values[k]
     cur["every_n"] = max(1, int(cur["every_n"]))
     cur["keywords"] = [str(k).strip() for k in cur["keywords"] if str(k).strip()][:15]
+    cur["must_include"] = [str(k).strip() for k in cur.get("must_include") or [] if str(k).strip()][:15]
     settings.set_("affiliate", cur)
     return cur
 

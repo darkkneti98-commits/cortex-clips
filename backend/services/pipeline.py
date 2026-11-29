@@ -17,8 +17,8 @@ from backend.services import jobs, publisher, settings
 
 log = get_logger("pipeline")
 
-# Duração máxima por rede. No YouTube o detentor dos direitos (Disney) bloqueia trechos longos
-# e os Shorts acima de ~35 s quase não são distribuídos; os de 15–30 s são os que rendem.
+# Duração máxima por rede. No YouTube, trechos longos de conteúdo de terceiros costumam ser bloqueados pelo
+# Content ID e Shorts acima de ~35 s quase não são distribuídos; os de 15–30 s são os que rendem.
 MAX_DURATION = {"youtube": 30.0}
 
 

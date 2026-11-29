@@ -130,7 +130,7 @@ def start_oauth(aid: int, db: Session = Depends(get_db)):
     return {"url": integ.auth_url(state)}
 
 
-_DONE = """<!doctype html><html><head><meta charset="utf-8"><title>DARK MEDIA ENGINE</title></head>
+_DONE = """<!doctype html><html><head><meta charset="utf-8"><title>CORTEX CLIPS</title></head>
 <body style="background:#050806;color:#39FF14;font-family:Consolas,monospace;display:flex;align-items:center;
 justify-content:center;height:100vh;margin:0"><div style="border:1px solid #39FF14;padding:32px 40px;max-width:560px">
 <h2 style="margin:0 0 12px">{title}</h2><p style="color:#b8ffb0">{msg}</p><p style="color:#5f7a5c">Pode fechar esta aba.</p>

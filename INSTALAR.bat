@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
-title DARK MEDIA ENGINE - Instalacao
+title CORTEX CLIPS - Instalacao
 cd /d "%~dp0"
 color 0A
 echo.
@@ -65,10 +65,10 @@ if not exist ".env" (
 ".venv\Scripts\python.exe" -c "import sys; sys.path.insert(0,'.'); from backend.database.db import init_db; init_db(); print('  [OK] Banco de dados pronto')"
 
 REM ---------- 5. Atalho na area de trabalho ----------
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Dark Media Engine.lnk'); $s.TargetPath='%~dp0START_DARK_ENGINE.bat'; $s.WorkingDirectory='%~dp0'; $s.Save()" >nul 2>nul && echo  [OK] Atalho criado na area de trabalho
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Cortex Clips.lnk'); $s.TargetPath='%~dp0INICIAR_CORTEX_CLIPS.bat'; $s.WorkingDirectory='%~dp0'; $s.Save()" >nul 2>nul && echo  [OK] Atalho criado na area de trabalho
 
 echo.
 echo  ==========================================================
-echo   Instalacao concluida. Use START_DARK_ENGINE.bat para abrir.
+echo   Instalacao concluida. Use INICIAR_CORTEX_CLIPS.bat para abrir.
 echo  ==========================================================
 pause

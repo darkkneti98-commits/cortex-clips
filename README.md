@@ -1,4 +1,4 @@
-# DARK MEDIA ENGINE v2.0
+# CORTEX CLIPS v2.0
 
 Central de operações para **vários perfis dark**: importa vídeos, analisa com IA, corta os melhores trechos,
 renderiza em 9:16 com template/legenda/logo, gera textos por rede, agenda nos melhores horários e publica
@@ -8,18 +8,18 @@ pelas **APIs oficiais** (ou prepara a publicação assistida). Roda 100% no seu 
 
 ## 1. Instalação (uma vez)
 
-1. Extraia a pasta `DARK_MEDIA_ENGINE` em um local fixo (ex.: `C:\DarkMediaEngine`). Evite pastas sincronizadas (OneDrive).
+1. Extraia a pasta `CORTEX_CLIPS` em um local fixo (ex.: `C:\CortexClips`). Evite pastas sincronizadas (OneDrive).
 2. Dê dois cliques em **`INSTALAR.bat`**. Ele:
    - verifica o Python 3.11+ (instala com `winget` se faltar);
    - cria o ambiente `.venv` e instala as dependências (`requirements.txt`);
    - baixa o **FFmpeg** para `tools\ffmpeg` (ou usa o do PATH);
    - cria o `.env` com chaves de segurança aleatórias e o banco SQLite;
-   - cria o atalho “Dark Media Engine” na área de trabalho.
+   - cria o atalho “Cortex Clips” na área de trabalho.
 3. Pronto. Node.js **não** é necessário — a interface já vem compilada em `frontend\dist`.
 
 ## 2. Uso diário
 
-Clique em **`START_DARK_ENGINE.bat`** (ou no atalho). Ele verifica Python, dependências e FFmpeg,
+Clique em **`INICIAR_CORTEX_CLIPS.bat`** (ou no atalho). Ele verifica Python, dependências e FFmpeg,
 inicia o servidor e abre `http://localhost:8765`. Mantenha a janela preta aberta; feche-a para desligar.
 
 A navegação fica na barra lateral, em 11 telas agrupadas. No topo das telas de produção aparece o **fluxo de trabalho**
@@ -57,7 +57,7 @@ O piloto automático roda a cada 10 min (configurável em Configurações; vale 
 1. Chrome → `chrome://extensions` → ative **Modo do desenvolvedor** → **Carregar sem compactação** → escolha a pasta `browser_extension`.
 2. No app: **Configurações → Diagnóstico → Token de acesso → Mostrar**, copie.
 3. Clique no ícone da extensão, cole o token, clique **Salvar/Conectar**, escolha o perfil.
-4. Botão direito em um vídeo/link → **Enviar para Dark Media Engine**.
+4. Botão direito em um vídeo/link → **Enviar para Cortex Clips**.
 
 A extensão só envia **links diretos http(s) de arquivos**. Vídeos em `blob:`, streams (m3u8/DASH) ou páginas
 de redes sociais são recusados — ela não contorna DRM, login ou proteções. Use apenas conteúdo próprio,
@@ -66,7 +66,7 @@ licenciado ou com download autorizado.
 ## 5. Estrutura
 
 ```
-DARK_MEDIA_ENGINE/
+CORTEX_CLIPS/
 ├── backend/            FastAPI + SQLAlchemy
 │   ├── api/            rotas REST (perfis, biblioteca, publicação, integrações, sistema)
 │   ├── core/           config (.env), segurança (Fernet + token), logs/console J.A.R.V.I.S.
@@ -85,7 +85,7 @@ DARK_MEDIA_ENGINE/
 ├── tests/              pytest (17 testes)
 ├── logs/  backups/  config/  scripts/
 ├── .env.example  requirements.txt  docker-compose.yml
-├── INSTALAR.bat  START_DARK_ENGINE.bat
+├── INSTALAR.bat  INICIAR_CORTEX_CLIPS.bat
 ```
 
 ## 6. Configuração (.env)
@@ -100,7 +100,7 @@ Chaves de IA e das redes **não** ficam no .env: são salvas criptografadas no b
 - Servidor escuta só em `127.0.0.1`; cabeçalho `Host` validado (anti DNS-rebinding).
 - Toda ação que altera dados exige o token `X-DME-Token`; CORS libera apenas a própria interface e a extensão.
 - Tokens OAuth e chaves de API criptografados (Fernet) com a chave do `.env`.
-- Logs em `logs/dark_engine.log` (rotativos). Backup diário em `backups/` (inclui o `.env` — guarde com cuidado).
+- Logs em `logs/cortex_clips.log` (rotativos). Backup diário em `backups/` (inclui o `.env` — guarde com cuidado).
 - Anti-duplicidade: o mesmo arquivo renderizado nunca é agendado duas vezes na mesma conta.
 - Limites diários por conta (IG 50, FB 30, YouTube 6, TikTok 15 — ajustáveis) e reagendamento automático com espera exponencial.
 

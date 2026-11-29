@@ -249,7 +249,7 @@ def download_url(profile_id: int, url: str) -> dict:
     tmp = config.TEMP / f"dl_{uuid.uuid4().hex}"
     name = _safe_name(Path(u.path).name or "video.mp4")
     with httpx.stream("GET", url, follow_redirects=True, timeout=60,
-                      headers={"User-Agent": "DarkMediaEngine/1.0"}) as r:
+                      headers={"User-Agent": "CortexClips/1.0"}) as r:
         r.raise_for_status()
         ctype = r.headers.get("content-type", "")
         if "text/html" in ctype or "mpegurl" in ctype or "dash+xml" in ctype:

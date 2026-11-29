@@ -10,7 +10,7 @@ from logging.handlers import RotatingFileHandler
 from . import config
 
 _fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
-_file = RotatingFileHandler(config.LOGS / "dark_engine.log", maxBytes=5_000_000, backupCount=5, encoding="utf-8")
+_file = RotatingFileHandler(config.LOGS / "cortex_clips.log", maxBytes=5_000_000, backupCount=5, encoding="utf-8")
 _file.setFormatter(_fmt)
 _stream = logging.StreamHandler()
 _stream.setFormatter(_fmt)

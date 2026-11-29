@@ -225,7 +225,7 @@ def _audience(r: Report, a, name: str, creds: dict) -> None:
 
 
 def check_logs(r: Report) -> None:
-    path = config.LOGS / "dark_engine.log"
+    path = config.LOGS / "cortex_clips.log"
     if not path.exists():
         r.add("logs", "info", "Arquivo de log ainda não existe.")
         return

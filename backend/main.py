@@ -1,4 +1,4 @@
-"""DARK MEDIA ENGINE — ponto de entrada (FastAPI)."""
+"""CORTEX CLIPS — ponto de entrada (FastAPI)."""
 from __future__ import annotations
 
 import sys
@@ -47,7 +47,7 @@ async def lifespan(_app: FastAPI):
     scheduler.stop()
 
 
-app = FastAPI(title="DARK MEDIA ENGINE", version=config.VERSION, lifespan=lifespan,
+app = FastAPI(title="CORTEX CLIPS", version=config.VERSION, lifespan=lifespan,
               dependencies=[Depends(require_token)])
 
 from fastapi.middleware.trustedhost import TrustedHostMiddleware  # noqa: E402

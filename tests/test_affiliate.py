@@ -74,7 +74,8 @@ def _keys(monkeypatch, nodes=NODES):
 def test_refresh_catalog_filters_and_keeps_decisions(monkeypatch):
     _keys(monkeypatch)
     settings.set_("affiliate_catalog", [])
-    affiliate.save_config({"keywords": ["family guy"], "require_approval": True})
+    affiliate.save_config({"keywords": ["family guy"], "require_approval": True,
+                           "must_include": ["family guy", "família da pesada", "peter griffin"]})
     r = affiliate.refresh_catalog()
     cat = affiliate.catalog()
     assert r["added"] == 2 and sorted(i["item_id"] for i in cat) == ["1", "3"]  # o fone e a nota 4,2 ficam fora
@@ -179,10 +180,11 @@ def test_relevance_on_real_names(name, ok):
     assert affiliate.relevant(p, {"min_rating": 4.5, "min_sales": 0}) is ok
 
 
-def test_old_defaults_are_upgraded():
-    settings.set_("affiliate", {"keywords": affiliate.OLD_KEYWORDS, "min_sales": 20})
-    cfg = affiliate.config()
-    assert cfg["keywords"] == affiliate.KEYWORDS and cfg["min_sales"] == 0
+def test_must_include_is_optional():
+    p = {"name": "Fone bluetooth", "rating": 0, "sales": 0}
+    assert affiliate.relevant(p, {"min_rating": 4.5, "min_sales": 0}) is True            # sem termos: aceita
+    assert affiliate.relevant(p, {"min_rating": 4.5, "min_sales": 0, "must_include": ["caneca"]}) is False
+    assert affiliate.config()["keywords"] == [] or isinstance(affiliate.config()["keywords"], list)
 
 
 def test_block_shop_rejects_and_filters(monkeypatch):

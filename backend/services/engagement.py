@@ -22,26 +22,24 @@ from backend.integrations.meta import GRAPH, ver
 from backend.models.models import Account, ClipContent, Post
 from backend.services import settings
 
+# Genéricos de propósito: o Cortex Clips serve para qualquer nicho. O perfil pode trocar por textos próprios.
 QUESTIONS = [
-    "Qual personagem é pior: Peter ou Stewie? 👇",
-    "De 0 a 10, quanto essa cena é sem noção? 👇",
-    "Você lembra de qual episódio é esse? 🤔",
+    "De 0 a 10, quanto essa parte é boa? 👇",
+    "Você já conhecia isso? 🤔",
     "Marca aquele amigo que faria exatamente isso 😂",
-    "Essa cena passaria na TV hoje? Sim ou não? 👇",
-    "Quem é o melhor da família: Brian, Stewie ou Peter? 👇",
-    "Comenta um 😂 se você riu nessa parte",
-    "Qual é a melhor piada do Peter que você lembra? 👇",
-    "Melhor desenho adulto de todos? Concorda ou discorda? 👇",
+    "Concorda ou discorda? Comenta aí 👇",
+    "Comenta um 🔥 se você curtiu",
+    "Qual foi a melhor parte pra você? 👇",
+    "Quer a parte 2? Comenta 👇",
 ]
 REPLIES = {
-    "laugh": ["Kkkkk o Peter não tem limites 😂", "Kkkk essa parte é demais", "Né? Família da Pesada não perdoa 😂",
-              "Kkkkk sempre ri nessa", "Essa nunca falha 😂"],
-    "question": ["Boa pergunta! Responde aí quem souber 👇", "Fica de olho que vem mais cena assim 👀",
-                 "Essa é clássica! Já já posto mais 😉"],
-    "love": ["Valeu demais! ❤️ Tem cena nova todo dia", "Tamo junto! Segue a página pra não perder nada 🔔",
+    "laugh": ["Kkkkk demais 😂", "Kkkk essa parte é a melhor", "Né? Não tem como não rir 😂", "Essa nunca falha 😂"],
+    "question": ["Boa pergunta! Responde aí quem souber 👇", "Fica de olho que vem mais conteúdo assim 👀",
+                 "Boa! Já já posto mais 😉"],
+    "love": ["Valeu demais! ❤️ Tem conteúdo novo todo dia", "Tamo junto! Segue pra não perder nada 🔔",
              "Obrigado! Manda pros amigos 😄"],
-    "generic": ["Verdade kkkk 😂", "Concordo total 👏", "Família da Pesada é outro nível 😂", "Pensei a mesma coisa kkk",
-                "Exatamente isso 😂", "Ri muito com essa também", "Pior que é verdade kkkk", "Essa série não tem igual 🔥"],
+    "generic": ["Verdade 😂", "Concordo total 👏", "Pensei a mesma coisa", "Exatamente isso 😂", "Pior que é verdade",
+                "Tamo junto 🔥"],
 }
 _LAUGH = re.compile(r"(k{3,}|rs{2,}|haha|hehe|😂|🤣|kkk)", re.I)
 _LOVE = re.compile(r"(amo|adoro|melhor|top|show|incr[ií]vel|❤|😍|👏|🔥)", re.I)

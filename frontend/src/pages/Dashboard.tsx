@@ -20,7 +20,7 @@ export default function Dashboard() {
     return (
       <div className="mx-auto mt-10 max-w-xl text-center">
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-neon/40 bg-neon/10 text-neon"><Users size={26} /></div>
-        <h2 className="text-xl font-semibold text-ink">Bem-vindo ao Dark Media Engine</h2>
+        <h2 className="text-xl font-semibold text-ink">Bem-vindo ao Cortex Clips</h2>
         <p className="mt-2 text-ink2">Crie o primeiro perfil. Depois importe vídeos, escolha um template e processe em massa.</p>
         <button className="btn btn-primary mt-6" onClick={() => go("perfis")}>＋ Criar primeiro perfil</button>
       </div>

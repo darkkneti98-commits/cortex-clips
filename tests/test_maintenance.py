@@ -27,7 +27,7 @@ def test_log_check_groups_repeated_errors(tmp_path, monkeypatch):
     from backend.services import maintenance as m
 
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    (tmp_path / "dark_engine.log").write_text(
+    (tmp_path / "cortex_clips.log").write_text(
         "".join(f"{now},1 [WARNING] dme.analyze: Transcrição indisponível: open() falhou\n" for i in range(7)), encoding="utf-8")
     monkeypatch.setattr(config, "LOGS", tmp_path)
     r = m.Report()
@@ -141,7 +141,7 @@ def test_log_check_ignores_its_own_previous_summary(tmp_path, monkeypatch):
     from backend.services import maintenance as m
 
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    (tmp_path / "dark_engine.log").write_text(
+    (tmp_path / "cortex_clips.log").write_text(
         f"{now},923 [WARNING] dme: [MANUTENÇÃO] Checagem diária: atenção (2 ponto(s) de atenção). Relatório em manutencao/\n"
         f"{now},100 [WARNING] dme.publisher: Métricas do post 70 indisponíveis: timeout\n", encoding="utf-8")
     monkeypatch.setattr(config, "LOGS", tmp_path)

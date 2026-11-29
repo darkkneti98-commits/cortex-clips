@@ -29,7 +29,7 @@ def run_backup() -> Path | None:
     dst.close()
     out = config.BACKUPS / f"backup_{stamp}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(tmp, "dark_media_engine.db")
+        z.write(tmp, "cortex_clips.db")
         if config.ENV_FILE.exists():
             z.write(config.ENV_FILE, ".env")
     tmp.unlink(missing_ok=True)

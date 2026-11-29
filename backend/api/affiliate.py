@@ -36,7 +36,8 @@ def save_keys(k: KeysIn):
 @router.post("/test")
 def test():
     try:
-        items = affiliate.client().search("family guy", limit=3)
+        kw = (affiliate.config().get("keywords") or ["presente"])[0]
+        items = affiliate.client().search(kw, limit=3)
     except ShopeeError as e:
         raise HTTPException(400, str(e))
     return {"ok": True, "sample": [i["name"] for i in items]}

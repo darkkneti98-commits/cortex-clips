@@ -1,4 +1,4 @@
-"""Configuração central do DARK MEDIA ENGINE (lida do arquivo .env)."""
+"""Configuração central do CORTEX CLIPS (lida do arquivo .env)."""
 from __future__ import annotations
 
 import os
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-VERSION = "2.4.11"
+VERSION = "0.1.0"
 ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = ROOT / ".env"
 
@@ -39,7 +39,7 @@ PORT = int(env("DME_PORT", "8765"))
 PUBLIC_BASE_URL = env("DME_PUBLIC_BASE_URL")  # opcional (ngrok/servidor) p/ APIs que exigem URL pública
 SECRET_KEY = env("DME_SECRET_KEY")
 ACCESS_TOKEN = env("DME_ACCESS_TOKEN")
-DATABASE_URL = env("DATABASE_URL") or f"sqlite:///{(ROOT / 'storage' / 'dark_media_engine.db').as_posix()}"
+DATABASE_URL = env("DATABASE_URL") or f"sqlite:///{(ROOT / 'storage' / 'cortex_clips.db').as_posix()}"
 TIMEZONE = env("DME_TIMEZONE", "America/Sao_Paulo")
 WORKERS = max(1, int(env("DME_RENDER_WORKERS", "2")))
 WHISPER_MODEL = env("DME_WHISPER_MODEL", "small")

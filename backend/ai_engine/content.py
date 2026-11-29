@@ -24,21 +24,18 @@ LIMITS = {
 # Ganchos no formato dos Reels que mais performaram (pergunta / curiosidade / opinião).
 # São genéricos de propósito: valem para qualquer cena e não prometem nada que o vídeo não tenha.
 HOOKS = [
-    "Essa cena é muito subestimada",
-    "Quem tem razão nessa cena?",
-    "Essa cena envelheceu mal ou bem?",
+    "Isso é muito subestimado",
+    "Quem tem razão aqui?",
+    "Isso envelheceu mal ou bem?",
     "Assiste até o fim",
-    "Essa cena nunca passaria hoje em dia",
-    "Isso só podia acontecer em Quahog",
-    "Você lembrava dessa cena?",
-    "Qual o pior personagem dessa cena?",
-    "Essa série não tinha limites mesmo",
-    "Nota de 0 a 10 pra essa cena?",
-    "Essa é uma das cenas mais absurdas da série",
-    "O Peter não tem jeito",
+    "Você lembrava disso?",
+    "Nota de 0 a 10 pra isso?",
     "Comenta o que você faria no lugar dele",
-    "Melhor cena da temporada?",
-    "Essa cena resume a série inteira",
+    "Ninguém fala sobre isso",
+    "Espera o final",
+    "Isso resume tudo",
+    "Você concorda?",
+    "Melhor parte do vídeo?",
 ]
 
 

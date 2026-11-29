@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title DARK MEDIA ENGINE
+title CORTEX CLIPS
 cd /d "%~dp0"
 color 0A
 echo.
@@ -49,6 +49,6 @@ echo.
 ".venv\Scripts\python.exe" backend\main.py
 if errorlevel 1 (
   echo.
-  echo  [ERRO] O servidor parou. Veja logs\dark_engine.log
+  echo  [ERRO] O servidor parou. Veja logs\cortex_clips.log
   pause
 )

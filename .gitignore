@@ -9,3 +9,5 @@ backups/
 tools/
 *.pyc
 manutencao/
+frontend/node_modules/
+graphify-out/

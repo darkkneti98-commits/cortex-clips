@@ -1,4 +1,4 @@
-# Design System — Dark Media Engine v2
+# Design System — Cortex Clips v2
 
 Fonte da verdade: `frontend/tailwind.config.js` (tokens) e `frontend/src/index.css` (componentes base).
 Componentes React em `frontend/src/components/ui.tsx`.

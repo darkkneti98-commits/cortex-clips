@@ -150,8 +150,8 @@ function Shell() {
           <svg viewBox="0 0 32 32" className="h-5 w-5"><path d="M7 6h11l7 10-7 10H7z" fill="none" stroke="#39FF14" strokeWidth="3" strokeLinejoin="round" /></svg>
         </div>
         <div className="leading-tight">
-          <div className="font-hud text-[13px] font-bold tracking-[.22em] text-ink">DARK MEDIA</div>
-          <div className="text-[10px] font-medium tracking-[.3em] text-neon/80">ENGINE {status?.version ? `v${status.version}` : ""}</div>
+          <div className="font-hud text-[13px] font-bold tracking-[.22em] text-ink">CORTEX</div>
+          <div className="text-[10px] font-medium tracking-[.3em] text-neon/80">CLIPS {status?.version ? `v${status.version}` : ""}</div>
         </div>
       </div>
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">

@@ -25,7 +25,7 @@
 | Painel com KPIs, evolução, por plataforma, por perfil, melhores vídeos — só dados reais | ✔ |
 | Modos manual / semiautomático / autônomo + autopiloto + botão PARAR TUDO | ✔ |
 | Segurança: token local, CORS restrito, Host validado, credenciais criptografadas, logs, backup diário | ✔ |
-| START_DARK_ENGINE.bat, INSTALAR.bat (Python, deps, FFmpeg, .env, atalho) | ✔ (escritos para Windows) |
+| INICIAR_CORTEX_CLIPS.bat, INSTALAR.bat (Python, deps, FFmpeg, .env, atalho) | ✔ (escritos para Windows) |
 
 ### Testes realizados
 

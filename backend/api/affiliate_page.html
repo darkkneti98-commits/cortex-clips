@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Afiliados Shopee — Dark Media Engine</title>
+<title>Afiliados Shopee — Cortex Clips</title>
 <style>
   :root { --bg:#0b0b0c; --card:#151517; --line:#26262a; --text:#e8e8ea; --muted:#8b8b93; --accent:#39ff14; --warn:#ffb020; --bad:#ff4d4f; }
   * { box-sizing:border-box; }
@@ -42,7 +42,7 @@
 <body>
 <main>
   <h1>Afiliados Shopee</h1>
-  <p class="sub">Link de produtos da série no comentário de alguns Reels do Facebook. O vídeo continua sendo a cena; o link entra depois da pergunta, com aviso de afiliado.</p>
+  <p class="sub">Link de produtos ligados ao seu tema no comentário de alguns Reels do Facebook. O vídeo continua o mesmo; o link entra depois da pergunta, com aviso de afiliado.</p>
 
   <section>
     <h2>1. Chaves da API</h2>
@@ -66,8 +66,10 @@
       <div><label>Nota mínima do produto</label><input id="minRating" type="number" step="0.1" min="0" max="5"></div>
       <div><label>Vendas mínimas</label><input id="minSales" type="number" min="0"></div>
     </div>
-    <label>Palavras de busca (uma por linha)</label>
-    <textarea id="keywords"></textarea>
+    <label>Palavras de busca na Shopee (uma por linha)</label>
+    <textarea id="keywords" placeholder="ex.: caneca personalizada"></textarea>
+    <label>O nome do produto precisa ter um destes termos (uma por linha; vazio = qualquer um)</label>
+    <textarea id="mustInclude" placeholder="ex.: o nome do seu tema"></textarea>
     <div class="switch"><input type="checkbox" id="approval"><label for="approval" style="margin:0;color:var(--text)">Produto novo só entra depois que eu aprovar</label></div>
     <div class="actions"><button class="main" id="saveCfg">Salvar</button><span class="msg" id="cfgMsg"></span></div>
   </section>
@@ -109,7 +111,7 @@ async function load() {
   state = await api("");
   const c = state.config;
   $("enabled").checked = !!c.enabled; $("everyN").value = c.every_n; $("minRating").value = c.min_rating;
-  $("minSales").value = c.min_sales; $("keywords").value = (c.keywords || []).join("\n"); $("approval").checked = !!c.require_approval;
+  $("minSales").value = c.min_sales; $("keywords").value = (c.keywords || []).join("\n"); $("mustInclude").value = (c.must_include || []).join("\n"); $("approval").checked = !!c.require_approval;
   if (state.has_keys) { $("appId").placeholder = "salvo: " + state.app_id_preview; $("secret").placeholder = "salva (••••)"; }
   renderBlocked();
   render();
@@ -170,12 +172,12 @@ $("testKeys").onclick = async () => {
 };
 $("saveCfg").onclick = async () => {
   const values = { enabled: $("enabled").checked, every_n: Number($("everyN").value || 4), min_rating: Number($("minRating").value || 0),
-    min_sales: Number($("minSales").value || 0), keywords: $("keywords").value.split("\n"), require_approval: $("approval").checked };
+    min_sales: Number($("minSales").value || 0), keywords: $("keywords").value.split("\n"), must_include: $("mustInclude").value.split("\n"), require_approval: $("approval").checked };
   try { state.config = await api("/config", { method: "PUT", body: JSON.stringify({ values }) }); say("cfgMsg", "Salvo.", "ok"); } catch (e) { say("cfgMsg", e.message, "err"); }
 };
 $("refresh").onclick = async () => {
   say("refMsg", "Buscando na Shopee…"); $("refresh").disabled = true;
-  try { const d = await api("/refresh", { method: "POST" }); say("refMsg", `${d.found} produto(s) da série encontrados, ${d.added} novo(s).`, "ok"); tab = "pending"; await load(); }
+  try { const d = await api("/refresh", { method: "POST" }); say("refMsg", `${d.found} produto(s) encontrados, ${d.added} novo(s).`, "ok"); tab = "pending"; await load(); }
   catch (e) { say("refMsg", e.message, "err"); } finally { $("refresh").disabled = false; }
 };
 $("loadSales").onclick = async () => {
