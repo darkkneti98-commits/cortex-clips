@@ -39,7 +39,7 @@ PORT = int(env("DME_PORT", "8765"))
 PUBLIC_BASE_URL = env("DME_PUBLIC_BASE_URL")  # opcional (ngrok/servidor) p/ APIs que exigem URL pública
 # Servidor de chaves do Cortex Clips (Cloudflare Worker): troca/renova tokens OAuth sem o segredo dos apps
 # ir no instalador. "off" desliga; quem cadastra o próprio app (com Client Secret) não usa o servidor.
-DEFAULT_RELAY_URL = ""
+DEFAULT_RELAY_URL = "https://cortex-clips.darkkneti98.workers.dev"
 RELAY_URL = "" if env("CORTEX_RELAY_URL", "").lower() == "off" else (env("CORTEX_RELAY_URL") or DEFAULT_RELAY_URL)
 SECRET_KEY = env("DME_SECRET_KEY")
 ACCESS_TOKEN = env("DME_ACCESS_TOKEN")

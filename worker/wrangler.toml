@@ -1,4 +1,4 @@
-name = "cortex-clips-relay"
+name = "cortex-clips"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true

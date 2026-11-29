@@ -111,7 +111,7 @@ export default {
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     if (request.method === "GET" && (path === "/" || path === "/v1/health")) {
-      return json({ service: "cortex-clips-relay", version: VERSION, apps: configured(env) });
+      return json({ service: "cortex-clips", version: VERSION, apps: configured(env) });
     }
     if (request.method === "GET" && path === "/v1/config") {
       return json(publicConfig(env));

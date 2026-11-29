@@ -9,6 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 _tmp = tempfile.mkdtemp(prefix="dme_test_")
+os.environ.setdefault("CORTEX_RELAY_URL", "off")
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_tmp, 'test.db').as_posix()}"
 
 from backend.core import config  # noqa: E402
