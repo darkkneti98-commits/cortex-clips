@@ -308,7 +308,7 @@ def test_tiktok_unaudited_falls_back_to_drafts(tmp_path, monkeypatch):
     monkeypatch.setattr(tt.httpx, "post", fake_post)
     monkeypatch.setattr(tt.httpx, "put", lambda *a, **k: R(201))
     monkeypatch.setattr(tt, "check", fake_check)
-    res = tt.TikTok().publish({"access_token": "a"}, {}, vid, "legenda", "t", {})
+    res = tt.TikTok().publish({"access_token": "a"}, {"tiktok_post": {"privacy_level": "SELF_ONLY"}}, vid, "legenda", "t", {})
     assert res.status == "draft" and res.state["inbox"] is True
     assert any(u.endswith("/inbox/video/init/") for u in calls)
 
@@ -341,5 +341,5 @@ def test_tiktok_chunking_follows_tiktok_rules(tmp_path, monkeypatch):
     monkeypatch.setattr(tt, "check", fake_check)
     vid = tmp_path / "v.mp4"
     vid.write_bytes(b"0" * 19_000_000)  # o caso real que falhou: 19 MB
-    tt.TikTok().publish({"access_token": "a"}, {}, vid, "c", "t", {})
+    tt.TikTok().publish({"access_token": "a"}, {"tiktok_post": {"privacy_level": "PUBLIC_TO_EVERYONE"}}, vid, "c", "t", {})
     assert bodies[-1] == {"source": "FILE_UPLOAD", "video_size": 19_000_000, "chunk_size": 19_000_000, "total_chunk_count": 1}

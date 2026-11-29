@@ -153,6 +153,24 @@ def list_posts(profile_id: int | None = None, status: str | None = None, start: 
     return [S.post(p, c) for p, c in q.order_by(Post.scheduled_at.desc()).limit(2000).all()]
 
 
+class ApproveAllIn(BaseModel):
+    ids: list[int]
+
+
+@router.post("/posts/approve-many")
+def approve_many(data: ApproveAllIn, db: Session = Depends(get_db)):
+    n = 0
+    skipped = 0
+    for p in db.query(Post).filter(Post.id.in_(data.ids), Post.status == "awaiting_approval"):
+        if _tiktok_pending(p):  # TikTok exige confirmar post a post
+            skipped += 1
+            continue
+        p.status = "scheduled"
+        n += 1
+    db.commit()
+    return {"approved": n, "needs_tiktok_review": skipped}
+
+
 class PostPatch(BaseModel):
     action: str  # approve | cancel | reschedule | retry | mark_published | now
     at: str | None = None
@@ -165,6 +183,8 @@ def post_action(pid: int, data: PostPatch, db: Session = Depends(get_db)):
     if not p:
         raise HTTPException(404)
     if data.action == "approve" and p.status == "awaiting_approval":
+        if _tiktok_pending(p):
+            raise HTTPException(400, "Abra a publicação e confirme as opções do TikTok")
         p.status = "scheduled"
     elif data.action == "cancel" and p.status not in ("published",):
         p.status = "cancelled"
@@ -193,18 +213,104 @@ def post_action(pid: int, data: PostPatch, db: Session = Depends(get_db)):
     return S.post(p, db.get(Clip, p.clip_id))
 
 
-class ApproveAllIn(BaseModel):
-    ids: list[int]
+def _tiktok_pending(p: Post) -> bool:
+    st = p.state or {}
+    return bool(st.get("needs_tiktok")) and not st.get("tiktok")
 
 
-@router.post("/posts/approve-many")
-def approve_many(data: ApproveAllIn, db: Session = Depends(get_db)):
-    n = 0
-    for p in db.query(Post).filter(Post.id.in_(data.ids), Post.status == "awaiting_approval"):
-        p.status = "scheduled"
-        n += 1
+def _tiktok_ctx(db: Session, pid: int):
+    from backend.core.security import decrypt, encrypt
+    from backend.integrations import registry
+    from backend.models.models import Account
+
+    p = db.get(Post, pid)
+    if not p or p.platform != "tiktok":
+        raise HTTPException(404, "Publicação do TikTok não encontrada")
+    acc = db.get(Account, p.account_id) if p.account_id else None
+    if not acc or acc.status != "connected":
+        raise HTTPException(400, "Conecte a conta do TikTok em Redes sociais")
+    integ = registry.get("tiktok")
+    creds = integ.refresh(decrypt(acc.credentials) or {})
+    acc.credentials = encrypt(creds)
+    try:
+        info = integ.creator_info(creds)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"Não consegui falar com o TikTok: {e}")
     db.commit()
-    return {"approved": n}
+    return p, acc, info
+
+
+@router.get("/posts/{pid}/tiktok")
+def tiktok_review(pid: int, db: Session = Depends(get_db)):
+    """Tudo o que a tela de confirmação do TikTok precisa mostrar, buscado na hora."""
+    from backend.api.serializers import clip as clip_s
+    from backend.services.publisher import _caption
+
+    p, acc, info = _tiktok_ctx(db, pid)
+    c = db.get(Clip, p.clip_id)
+    caption, _, _ = _caption(db, p)
+    saved = (p.state or {}).get("tiktok") or {}
+    return {"post_id": p.id, "status": p.status, "account": acc.display_name,
+            "creator": {"nickname": info.get("creator_nickname") or info.get("creator_username") or acc.display_name,
+                        "username": info.get("creator_username"), "avatar": info.get("creator_avatar_url")},
+            "can_post": info["can_post"], "error_code": info["error_code"],
+            "privacy_options": info.get("privacy_level_options") or [],
+            "comment_disabled": bool(info.get("comment_disabled")), "duet_disabled": bool(info.get("duet_disabled")),
+            "stitch_disabled": bool(info.get("stitch_disabled")),
+            "max_duration": info.get("max_video_post_duration_sec"),
+            "duration": round(c.end - c.start, 1) if c else None,
+            "video_url": clip_s(c).get("output_url") if c else None,
+            "title": saved.get("title") or caption, "saved": saved}
+
+
+class TikTokConfirm(BaseModel):
+    title: str
+    privacy_level: str
+    allow_comment: bool = False
+    allow_duet: bool = False
+    allow_stitch: bool = False
+    commercial: bool = False
+    your_brand: bool = False
+    branded_content: bool = False
+    consent: bool = False
+    when: str = "keep"  # keep (horário agendado) | now
+
+
+@router.post("/posts/{pid}/tiktok")
+def tiktok_confirm(pid: int, data: TikTokConfirm, db: Session = Depends(get_db)):
+    """Guarda as escolhas do usuário para este post e libera a publicação."""
+    p, acc, info = _tiktok_ctx(db, pid)
+    if p.status in ("published", "publishing", "processing", "cancelled"):
+        raise HTTPException(400, "Esta publicação não pode mais ser alterada")
+    if not data.consent:
+        raise HTTPException(400, "É preciso concordar com a declaração do TikTok")
+    if not info["can_post"]:
+        raise HTTPException(400, f"O TikTok não deixa esta conta postar agora ({info['error_code']}). Tente mais tarde.")
+    if data.privacy_level not in (info.get("privacy_level_options") or []):
+        raise HTTPException(400, "Escolha uma opção de privacidade da lista")
+    if data.commercial and not (data.your_brand or data.branded_content):
+        raise HTTPException(400, "Indique se o conteúdo promove você, um terceiro ou os dois")
+    if data.commercial and data.branded_content and data.privacy_level == "SELF_ONLY":
+        raise HTTPException(400, "Conteúdo de marca não pode ser privado")
+    c = db.get(Clip, p.clip_id)
+    mx = info.get("max_video_post_duration_sec")
+    if c and mx and (c.end - c.start) > mx:
+        raise HTTPException(400, f"O vídeo tem {c.end - c.start:.0f} s e esta conta aceita até {mx} s")
+    if not data.title.strip():
+        raise HTTPException(400, "Escreva o título/legenda")
+    p.state = {**(p.state or {}), "needs_tiktok": True, "tiktok": {
+        "title": data.title.strip()[:2200], "privacy_level": data.privacy_level,
+        "allow_comment": data.allow_comment and not info.get("comment_disabled"),
+        "allow_duet": data.allow_duet and not info.get("duet_disabled"),
+        "allow_stitch": data.allow_stitch and not info.get("stitch_disabled"),
+        "your_brand": data.commercial and data.your_brand,
+        "branded_content": data.commercial and data.branded_content,
+        "consent_at": datetime.now(timezone.utc).isoformat()}}
+    p.status, p.error, p.next_attempt_at = "scheduled", None, None
+    if data.when == "now":
+        p.scheduled_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    db.commit()
+    return S.post(p, c)
 
 
 class SyncIn(BaseModel):

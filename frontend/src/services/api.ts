@@ -85,6 +85,7 @@ export interface Post {
   status: string; attempts: number; external_id: string | null; url: string | null; error: string | null;
   export_path: string | null; slot_basis: string | null; published_at: string | null; clip_thumb: string | null;
   clip_headline: string; clip_duration: number | null; next_attempt_at: string | null;
+  needs_tiktok_review?: boolean; tiktok?: Record<string, any> | null;
 }
 export interface PlatformInfo {
   platform: string; label: string; api: boolean; app_key: string; needs: string[]; app_configured: boolean; relay?: boolean;

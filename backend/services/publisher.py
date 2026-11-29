@@ -88,17 +88,28 @@ def create_posts(db: Session, clip_ids: list[int], targets: list[dict], when: da
                 p1 = _part1_post(db, clip, platform, acc_id)
                 if p1 is not None:  # Parte 2 do "O que acontece depois?" sai 2 h depois da pergunta
                     at, basis = max(p1.scheduled_at + timedelta(hours=2), utcnow() + timedelta(minutes=10)), "parte2"
+            needs_tt = tiktok_needs_review(db, platform, acc_id)
             approval = require_approval if require_approval is not None else (
                 prof.mode == "semi" or not (prof.pipeline or {}).get("publish", False) and prof.mode == "auto")
             if approval and _clip_approved(db, clip, prof):
                 approval = False  # você já aprovou este vídeo na tela de IA: não pede de novo
+            st = {"slot_basis": basis}
+            if needs_tt:  # TikTok: cada post precisa da sua confirmação na tela do TikTok antes de sair
+                approval, st["needs_tiktok"] = True, True
             p = Post(clip_id=cid, profile_id=prof.id, account_id=acc_id, platform=platform, scheduled_at=at,
-                     status="awaiting_approval" if approval else "scheduled", dedupe_key=key,
-                     state={"slot_basis": basis})
+                     status="awaiting_approval" if approval else "scheduled", dedupe_key=key, state=st)
             db.add(p)
             db.flush()
             created.append(p.id)
     return {"created": created, "skipped": skipped}
+
+
+def tiktok_needs_review(db: Session, platform: str, acc_id: int | None) -> bool:
+    """Publicação direta no TikTok (não rascunho) exige confirmação do usuário post a post."""
+    if platform != "tiktok" or not acc_id:
+        return False
+    acc = db.get(Account, acc_id)
+    return bool(acc and acc.publish_mode == "api" and (acc.extra or {}).get("mode") != "inbox")
 
 
 def _caption(db: Session, post: Post) -> tuple[str, str, dict]:
@@ -159,9 +170,17 @@ def publish_one(post_id: int) -> None:
             post.next_attempt_at = utcnow() + timedelta(hours=1)
             post.error = f"Limite diário ({limit}) atingido — reagendado em 1h"
             return
+        tt = (post.state or {}).get("tiktok")
+        if tiktok_needs_review(db, post.platform, acc.id) and not tt:
+            post.status = "awaiting_approval"
+            post.state = {**(post.state or {}), "needs_tiktok": True}
+            post.error = "Confirme as opções do TikTok para publicar (abra a publicação no Calendário)"
+            return
         post.status = "publishing"
         creds = decrypt(acc.credentials) or {}
         extra = {**(acc.extra or {})}
+        if tt:
+            extra["tiktok_post"] = tt
         caption, title, _ = _caption(db, post)
         state = dict(post.state or {})
         src = db.get(Video, clip.video_id)

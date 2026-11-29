@@ -79,13 +79,32 @@ class TikTok(Integration):
         u = check(r, "Usuário TikTok").get("data", {}).get("user", {})
         return [{"id": u.get("open_id", creds.get("open_id", "")), "name": u.get("display_name", "TikTok"), "extra": {}}]
 
+    def creator_info(self, creds) -> dict:
+        """Dados atuais do criador (apelido, foto, opções de privacidade, interações desligadas, duração máx.)."""
+        r = httpx.post(f"{API}/post/publish/creator_info/query/", headers=self._h(creds), timeout=30)
+        body = check(r, "Creator info")
+        err = (body.get("error") or {}).get("code")
+        info = body.get("data", {}) or {}
+        info["can_post"] = err in (None, "ok")
+        info["error_code"] = None if info["can_post"] else err
+        return info
+
     def publish(self, creds, extra, video: Path, caption, title, state) -> PublishResult:
         if not state.get("publish_id"):
-            info = check(httpx.post(f"{API}/post/publish/creator_info/query/", headers=self._h(creds), timeout=30),
-                         "Creator info").get("data", {})
-            opts = info.get("privacy_level_options") or ["SELF_ONLY"]
-            want = extra.get("privacy", "PUBLIC_TO_EVERYONE")
-            privacy = want if want in opts else ("SELF_ONLY" if "SELF_ONLY" in opts else opts[0])
+            post = extra.get("tiktok_post")  # escolhas do usuário na tela de confirmação
+            inbox = extra.get("mode") == "inbox"
+            if not inbox and not post:
+                raise IntegrationError("Falta confirmar as opções do TikTok nesta publicação", retryable=False)
+            info = self.creator_info(creds)
+            if not info["can_post"]:
+                raise IntegrationError(f"O TikTok não deixa postar agora ({info['error_code']}). Tente mais tarde.")
+            opts = info.get("privacy_level_options") or []
+            privacy = (post or {}).get("privacy_level")
+            if not inbox and privacy not in opts:
+                raise IntegrationError(f"Privacidade '{privacy}' não está disponível nesta conta: confirme de novo",
+                                       retryable=False)
+            if post and post.get("title"):
+                caption = post["title"]
             size = video.stat().st_size
             # Regra do TikTok: até 64 MB vai num pedaço só (chunk_size = tamanho do vídeo); acima disso,
             # pedaços de 5–64 MB e total = floor(tamanho / chunk), com o resto somado ao último pedaço.
@@ -94,8 +113,13 @@ class TikTok(Integration):
             else:
                 chunk = CHUNK
                 count = size // chunk
+            p = post or {}
             body = {"post_info": {"title": caption[:2200], "privacy_level": privacy,
-                                  "disable_comment": False, "disable_duet": False, "disable_stitch": False,
+                                  "disable_comment": not p.get("allow_comment", False),
+                                  "disable_duet": not p.get("allow_duet", False),
+                                  "disable_stitch": not p.get("allow_stitch", False),
+                                  "brand_organic_toggle": bool(p.get("your_brand")),
+                                  "brand_content_toggle": bool(p.get("branded_content")),
                                   "video_cover_timestamp_ms": 1000, "is_aigc": bool(extra.get("is_aigc", False))},
                     "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk,
                                     "total_chunk_count": count}}

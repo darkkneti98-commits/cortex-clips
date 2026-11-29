@@ -106,7 +106,7 @@ def test_tiktok_falls_back_to_private_when_unaudited(monkeypatch, tmp_path):
 
     monkeypatch.setattr(httpx, "post", fake_post)
     monkeypatch.setattr(httpx, "put", fake_put)
-    r = tiktok.TikTok().publish({"access_token": "a"}, {}, video, "cap", "", {})
+    r = tiktok.TikTok().publish({"access_token": "a"}, {"tiktok_post": {"privacy_level": "SELF_ONLY"}}, video, "cap", "", {})
     assert seen["privacy"] == "SELF_ONLY" and r.status == "published" and r.external_id == "123"
 
 

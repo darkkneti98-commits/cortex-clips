@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useApp } from "../App";
 import { Account, api, Clip, fmtDate, PLATFORM_COLOR, PLATFORM_LABEL, Post } from "../services/api";
 import { Empty, Field, Modal, Panel, Seg, Status, Toggle, usePoll, useToast } from "../components/ui";
+import TikTokReview from "../components/TikTokReview";
 
 const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -187,6 +188,9 @@ function PostDetail({ post, onClose }: { post: Post; onClose: () => void }) {
     try { await api.post(`/api/posts/${post.id}`, { action, ...extra }); toast("Feito"); onClose(); } catch (e: any) { toast(e.message, "err"); }
   };
   const saveMetrics = async () => { await api.post(`/api/posts/${post.id}/metrics`, m); toast("Métricas registradas"); onClose(); };
+  const [ttOpen, setTtOpen] = useState(false);
+  const ttReview = post.platform === "tiktok" && !!(post.needs_tiktok_review || post.tiktok) && ["awaiting_approval", "scheduled", "failed"].includes(post.status);
+  if (ttOpen) return <TikTokReview postId={post.id} onClose={() => setTtOpen(false)} onDone={onClose} />;
   return (
     <Modal open onClose={onClose} title={`Publicação #${post.id} — ${PLATFORM_LABEL[post.platform]}`}>
       <div className="space-y-3 text-[13px]">
@@ -195,8 +199,9 @@ function PostDetail({ post, onClose }: { post: Post; onClose: () => void }) {
         {post.error && <div className="border border-danger/40 bg-danger/10 p-2 text-[12px] text-[#ffb3c0]">{post.error}</div>}
         {post.export_path && <div className="rounded-ctl border border-line p-2 text-[12px]">Pasta pronta para postar manualmente:<br /><code className="break-all text-neon-soft">{post.export_path}</code><div className="mt-1 text-muted">Contém video.mp4, legenda.txt e capa.jpg. Depois de postar, cole o link abaixo e marque como publicado.</div></div>}
         <div className="flex flex-wrap gap-2">
-          {post.status === "awaiting_approval" && <button className="btn btn-primary" onClick={() => act("approve")}>✔ Aprovar</button>}
-          {["scheduled", "awaiting_approval"].includes(post.status) && <button className="btn" onClick={() => act("now")}>⚡ Publicar agora</button>}
+          {ttReview && <button className="btn btn-primary" onClick={() => setTtOpen(true)}>{post.tiktok ? "Revisar opções do TikTok" : "Revisar e publicar no TikTok"}</button>}
+          {post.status === "awaiting_approval" && !post.needs_tiktok_review && <button className="btn btn-primary" onClick={() => act("approve")}>✔ Aprovar</button>}
+          {["scheduled", "awaiting_approval"].includes(post.status) && !post.needs_tiktok_review && <button className="btn" onClick={() => act("now")}>⚡ Publicar agora</button>}
           {["failed", "cancelled"].includes(post.status) && <button className="btn" onClick={() => act("retry")}>↻ Tentar de novo</button>}
           {!["published", "cancelled"].includes(post.status) && <button className="btn btn-danger" onClick={() => act("cancel")}>Cancelar</button>}
         </div>

@@ -84,4 +84,6 @@ def post(p: Post, clip_obj: Clip | None = None) -> dict:
             "published_at": iso(p.published_at), "created_at": iso(p.created_at),
             "clip_thumb": media_url(clip_obj.thumb) if clip_obj else None,
             "clip_headline": clip_obj.headline if clip_obj else "",
-            "clip_duration": round(clip_obj.end - clip_obj.start, 1) if clip_obj else None}
+            "clip_duration": round(clip_obj.end - clip_obj.start, 1) if clip_obj else None,
+            "needs_tiktok_review": bool((p.state or {}).get("needs_tiktok")) and not (p.state or {}).get("tiktok"),
+            "tiktok": (p.state or {}).get("tiktok")}
