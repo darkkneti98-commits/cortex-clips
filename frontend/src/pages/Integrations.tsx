@@ -124,12 +124,13 @@ export default function Integrations() {
                   )}
                   {a.publish_mode === "api" && info?.api && (
                     <div className="mt-2 grid grid-cols-2 gap-2">
-                      {(a.platform === "youtube" || a.platform === "tiktok") && (
+                      {a.platform === "youtube" && (
                         <Field label="Privacidade">
                           <select className="inp" value={a.extra.privacy || (a.platform === "youtube" ? "public" : "PUBLIC_TO_EVERYONE")} onChange={(e) => patch(a, { extra: { privacy: e.target.value } })}>
                             {a.platform === "youtube" ? <><option value="public">Público</option><option value="unlisted">Não listado</option><option value="private">Privado</option></> :
                               <><option value="PUBLIC_TO_EVERYONE">Público</option><option value="FOLLOWER_OF_CREATOR">Seguidores</option><option value="SELF_ONLY">Somente eu</option></>}
                           </select></Field>)}
+                      {a.platform === "tiktok" && <p className="text-[11px] text-muted">No TikTok você escolhe quem pode ver em cada vídeo, na tela de confirmação antes de publicar.</p>}
                       <Field label={`Limite/24h (padrão ${info.daily_limit})`}><input type="number" className="inp" defaultValue={a.extra.daily_limit || ""} placeholder={String(info.daily_limit)} onBlur={(e) => e.target.value && patch(a, { extra: { daily_limit: Number(e.target.value) } })} /></Field>
                     </div>
                   )}

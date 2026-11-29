@@ -28,9 +28,9 @@ class TikTok(Integration):
     label = "TikTok"
     daily_limit = 15
     needs_app = ("client_key", "client_secret")
-    notes = ("App em developers.tiktok.com com Login Kit + Content Posting API (Direct Post). Sem auditoria, "
-             "os vídeos ficam privados. Cadastre a plataforma Desktop no Login Kit com o redirect "
-             "http://localhost:8767/api/integrations/oauth/callback/tiktok (PKCE é feito pelo app).")
+    notes = ("Login Kit + Content Posting API. Cada vídeo passa pela tela de confirmação do TikTok (privacidade, "
+             "comentários, conteúdo comercial) antes de ser enviado. App próprio: plataforma Desktop com o redirect "
+             "http://localhost:8765/api/integrations/oauth/callback/tiktok (PKCE é feito pelo app).")
 
     def auth_url(self, state: str) -> str:
         app = app_credentials(self.platform)
