@@ -4,8 +4,8 @@ title CORTEX CLIPS
 cd /d "%~dp0"
 color 0A
 echo.
-echo    D.A.R.K   M.E.D.I.A   E.N.G.I.N.E   v1.0
-echo    -----------------------------------------
+echo    C O R T E X   C L I P S   (modo desenvolvedor)
+echo    ----------------------------------------
 echo.
 
 REM 1-2. Python + dependencias (instala se for a primeira vez)
