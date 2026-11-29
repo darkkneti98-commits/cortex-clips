@@ -14,7 +14,7 @@ from backend.core.logs import jarvis
 from backend.core.security import decrypt, encrypt, mask
 from backend.database.db import get_db
 from backend.integrations import registry
-from backend.integrations.base import redirect_uri
+from backend.integrations.base import app_ready, redirect_uri, uses_relay
 from backend.models.models import Account, Profile
 from backend.services import settings
 
@@ -32,6 +32,7 @@ def platforms():
         out.append({"platform": p, "label": registry.LABELS[p], "api": bool(integ),
                     "app_key": app_key, "needs": list(integ.needs_app) if integ else [],
                     "app_configured": bool(app), "app_preview": {k: mask(v) for k, v in app.items()},
+                    "relay": uses_relay(app_key) if integ else False,
                     "redirect_uri": redirect_uri(p) if integ else None,
                     "notes": integ.notes if integ else registry.ASSISTED_INFO.get(p, ""),
                     "daily_limit": integ.daily_limit if integ else None})
@@ -123,8 +124,9 @@ def start_oauth(aid: int, db: Session = Depends(get_db)):
     if not integ:
         raise HTTPException(400, "Esta rede não tem publicação por API — use o modo assistido")
     app_key = "meta" if a.platform in ("instagram", "facebook") else a.platform
-    if not settings.get_secret(f"secret:app:{app_key}"):
-        raise HTTPException(400, "Cadastre primeiro as credenciais do app de desenvolvedor desta rede")
+    if not app_ready(app_key):
+        raise HTTPException(400, "Esta rede ainda não está disponível pelo servidor do Cortex Clips. "
+                                 "Para usar agora, cadastre o seu próprio app de desenvolvedor em “Avançado”.")
     state = secrets.token_urlsafe(24)
     _states[state] = (aid, time.time())
     return {"url": integ.auth_url(state)}

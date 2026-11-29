@@ -87,7 +87,7 @@ export interface Post {
   clip_headline: string; clip_duration: number | null; next_attempt_at: string | null;
 }
 export interface PlatformInfo {
-  platform: string; label: string; api: boolean; app_key: string; needs: string[]; app_configured: boolean;
+  platform: string; label: string; api: boolean; app_key: string; needs: string[]; app_configured: boolean; relay?: boolean;
   app_preview: Record<string, string>; redirect_uri: string | null; notes: string; daily_limit: number | null;
 }
 export interface ConsoleMsg { id: number; ts: number; level: string; source: string; msg: string }

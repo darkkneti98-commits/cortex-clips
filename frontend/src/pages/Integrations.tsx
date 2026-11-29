@@ -26,6 +26,7 @@ export default function Integrations() {
 
   if (!current) return <Empty title="Crie um perfil primeiro" />;
   const apps = ["meta", "youtube", "tiktok"];
+  const relayApps = apps.filter((k) => plats?.some((p) => p.app_key === k && p.relay && !p.app_configured));
   const saveApp = async (k: string) => {
     try { await api.put(`/api/integrations/apps/${k}`, { values: vals[k] || {} }); toast("Credenciais salvas (criptografadas)"); setVals({ ...vals, [k]: {} }); reloadPlats(); }
     catch (e: any) { toast(e.message, "err"); }
@@ -51,15 +52,20 @@ export default function Integrations() {
         <p className="max-w-3xl text-[13px] text-ink2">Publicação apenas por APIs oficiais (OAuth 2.0). Redes sem API adequada usam <b className="text-neon-soft">publicação assistida</b>: o sistema prepara vídeo + legenda + capa numa pasta e você posta. Tokens ficam criptografados no seu computador.</p>
       </div>
 
-      <Panel title="1 · Apps de desenvolvedor (uma vez só, valem para todos os perfis)">
-        <div className="grid gap-4 lg:grid-cols-3">
+      <Panel title={relayApps.length ? "1 · Conexão com as redes" : "1 · Apps de desenvolvedor (uma vez só, valem para todos os perfis)"}>
+        {relayApps.length > 0 && (
+          <p className="mb-3 text-[13px] text-ink2">Pronto para conectar pelo servidor do Cortex Clips: <b className="text-neon">{relayApps.map((k) => APP_LABEL[k]).join(", ")}</b>. Não precisa cadastrar nada: vá direto ao passo 2 e clique em <b>Conectar</b>.</p>
+        )}
+        <details open={relayApps.length === 0}>
+        <summary className={`${relayApps.length ? "cursor-pointer text-[12px] text-muted" : "hidden"}`}>Avançado: usar o seu próprio app de desenvolvedor</summary>
+        <div className="mt-3 grid gap-4 lg:grid-cols-3">
           {apps.map((k) => {
             const p = plats?.find((x) => x.app_key === k);
             const relevant = plats?.filter((x) => x.app_key === k) || [];
             return (
               <div key={k} className="rounded-ctl border border-line p-3">
                 <div className="mb-2 flex items-center justify-between"><span className="font-semibold text-[11px] text-neon-soft">{APP_LABEL[k]}</span>
-                  <span className={`text-[10px] ${p?.app_configured ? "text-neon" : "text-muted"}`}>{p?.app_configured ? "● configurado" : "○ pendente"}</span></div>
+                  <span className={`text-[10px] ${p?.app_configured || p?.relay ? "text-neon" : "text-muted"}`}>{p?.app_configured ? "● app próprio" : p?.relay ? "● servidor Cortex Clips" : "○ pendente"}</span></div>
                 <div className="space-y-2">
                   {APP_FIELDS[k].map((f) => <Field key={f.key} label={f.label}><input className="inp" type={f.key.includes("secret") ? "password" : "text"} placeholder={p?.app_preview?.[f.key] || ""}
                     value={vals[k]?.[f.key] || ""} onChange={(e) => setVals({ ...vals, [k]: { ...(vals[k] || {}), [f.key]: e.target.value } })} /></Field>)}
@@ -73,6 +79,7 @@ export default function Integrations() {
             );
           })}
         </div>
+        </details>
       </Panel>
 
       <Panel title={`2 · Contas do perfil ${current.name}`} right={

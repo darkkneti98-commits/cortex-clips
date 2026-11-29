@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 import httpx
 
-from .base import Integration, IntegrationError, PublishResult, app_credentials, check, redirect_uri
+from .base import Integration, IntegrationError, PublishResult, app_credentials, check, redirect_uri, relay_token, uses_relay
 
 SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
 
@@ -29,11 +29,16 @@ class YouTube(Integration):
              "scope": SCOPES, "access_type": "offline", "prompt": "consent", "state": state, "include_granted_scopes": "true"}
         return "https://accounts.google.com/o/oauth2/v2/auth?" + urlencode(q)
 
-    def exchange(self, code: str) -> dict:
+    def _token(self, data: dict) -> httpx.Response:
+        if uses_relay(self.platform):
+            return relay_token(self.platform, data)
         app = app_credentials(self.platform)
-        r = httpx.post("https://oauth2.googleapis.com/token", data={
-            "code": code, "client_id": app.get("client_id"), "client_secret": app.get("client_secret"),
-            "redirect_uri": redirect_uri(self.platform), "grant_type": "authorization_code"}, timeout=30)
+        return httpx.post("https://oauth2.googleapis.com/token", data={
+            "client_id": app.get("client_id"), "client_secret": app.get("client_secret"), **data}, timeout=30)
+
+    def exchange(self, code: str) -> dict:
+        data = {"code": code, "redirect_uri": redirect_uri(self.platform), "grant_type": "authorization_code"}
+        r = self._token(data)
         d = check(r, "Token Google")
         d["expires_at"] = time.time() + int(d.get("expires_in", 3600)) - 60
         return d
@@ -41,10 +46,7 @@ class YouTube(Integration):
     def refresh(self, creds: dict) -> dict:
         if creds.get("expires_at", 0) > time.time() or not creds.get("refresh_token"):
             return creds
-        app = app_credentials(self.platform)
-        r = httpx.post("https://oauth2.googleapis.com/token", data={
-            "client_id": app.get("client_id"), "client_secret": app.get("client_secret"),
-            "refresh_token": creds["refresh_token"], "grant_type": "refresh_token"}, timeout=30)
+        r = self._token({"refresh_token": creds["refresh_token"], "grant_type": "refresh_token"})
         d = check(r, "Renovação Google")
         creds.update(access_token=d["access_token"], expires_at=time.time() + int(d.get("expires_in", 3600)) - 60)
         return creds

@@ -28,7 +28,7 @@
   <h2>1. Summary</h2>
   <ul>
     <li>Cortex Clips runs <b>on your computer</b>. Your videos, connected accounts and settings are stored in the application's folder on your PC.</li>
-    <li>The developer of Cortex Clips <b>has no server that receives, stores or analyzes</b> your videos, your accounts or your usage data. The application has no tracking, no ads and no usage analytics.</li>
+    <li>The developer of Cortex Clips <b>does not store or analyze</b> your videos, your accounts or your usage data. The application has no tracking, no ads and no usage analytics. The only Cortex Clips server is a <a href="#relay">key server</a> that only relays the final step of sign-in and stores nothing.</li>
     <li>Data only leaves your computer when <b>you</b> ask it to: to publish to the networks you connected, or to use an optional service you configured yourself.</li>
     <li>We do not sell, rent or share anyone's data.</li>
   </ul>
@@ -55,6 +55,9 @@
   <p>Read your basic profile information (<code>user.info.basic</code>: display name and avatar) and upload or publish videos to your account (<code>video.upload</code>, <code>video.publish</code>). The application queries the privacy options allowed for your account and only uses one of them. Until Cortex Clips is approved by TikTok for direct posting, videos are sent as drafts to the inbox of your TikTok app, and you finish the post there.</p>
   <p>Data sent to each network is also governed by that network's privacy policy: <a href="https://www.facebook.com/privacy/policy">Meta</a>, <a href="https://policies.google.com/privacy">Google</a>, <a href="https://www.tiktok.com/legal/privacy-policy">TikTok</a>.</p>
 
+  <h3 id="relay">Cortex Clips key server</h3>
+  <p>Social networks require the application's secret key to complete sign-in and to refresh access. So that this key is not shipped inside the installer, where anyone could copy it, this step goes through a Cortex Clips server hosted on Cloudflare (<code>cortex-clips-relay</code>). It receives the authorization code or refresh token from your computer, adds the secret key, forwards the request to the network and returns the response (your account's access tokens) straight to your computer. The server <b>does not record</b> requests, responses or access tokens and never receives your videos. Like any internet service, Cloudflare processes technical connection data such as IP addresses under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>. If you register your own developer app in Cortex Clips, the server is not used.</p>
+
   <h2>4. Optional services you configure yourself</h2>
   <ul>
     <li><b>AI-written text:</b> if you enter your own Google Gemini key or a key for an OpenAI-compatible service, the app sends excerpts of the transcript and information about the video to that service to suggest titles and captions. This is governed by the terms of the service you chose. Without a key, the app builds the text from ready-made templates and sends nothing.</li>
@@ -74,7 +77,7 @@
       TikTok → Settings and privacy → Security → Apps and services.</li>
     <li><b>Delete everything:</b> uninstall Cortex Clips (Windows Settings → Apps) and delete the folder <code>%LOCALAPPDATA%\Programs\Cortex Clips</code>. The <code>storage</code> folder, with your videos and the database, is not removed on uninstall so you don't lose work by accident.</li>
   </ol>
-  <p>The developer does not keep any of your data, so there is nothing to delete on our side. If you still want confirmation, open a request on the <a href="support.html">support page</a>.</p>
+  <p>The developer does not keep any of your data (the key server records nothing), so there is nothing to delete on our side. If you still want confirmation, open a request on the <a href="support.html">support page</a>.</p>
 
   <h2>7. Security</h2>
   <p>Access tokens are encrypted in the local database with a secret key generated on your computer the first time the app runs. The application's interface only answers on your own computer (local address) and requires an access token. Keep Windows up to date and do not share the application folder.</p>

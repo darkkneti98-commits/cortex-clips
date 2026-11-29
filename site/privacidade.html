@@ -28,7 +28,7 @@
   <h2>1. Resumo</h2>
   <ul>
     <li>O Cortex Clips roda <b>no seu computador</b>. Seus vídeos, suas contas conectadas e as configurações ficam salvos na pasta do aplicativo no seu PC.</li>
-    <li>O desenvolvedor do Cortex Clips <b>não tem servidor que receba, guarde ou analise</b> seus vídeos, suas contas ou seus dados de uso. O aplicativo não tem rastreamento, anúncios nem estatísticas de uso.</li>
+    <li>O desenvolvedor do Cortex Clips <b>não guarda nem analisa</b> seus vídeos, suas contas ou seus dados de uso. O aplicativo não tem rastreamento, anúncios nem estatísticas de uso. O único servidor do Cortex Clips é um <a href="#servidor">servidor de chaves</a> que só repassa a etapa final do login e não guarda nada.</li>
     <li>Os dados só saem do seu computador quando <b>você</b> manda: para publicar nas redes que conectou ou para usar um serviço opcional que você mesmo configurou.</li>
     <li>Não vendemos, alugamos nem compartilhamos dados de ninguém.</li>
   </ul>
@@ -55,6 +55,9 @@
   <p>Ler as informações básicas do seu perfil (<code>user.info.basic</code>: nome e foto) e enviar ou publicar vídeos na sua conta (<code>video.upload</code>, <code>video.publish</code>). O aplicativo consulta as opções de privacidade permitidas na sua conta e só usa uma delas. Enquanto o Cortex Clips não for aprovado pelo TikTok para publicação direta, os vídeos vão como rascunho para a caixa de entrada do seu app do TikTok, e é você quem termina a publicação lá.</p>
   <p>Os dados enviados a cada rede passam a seguir também a política de privacidade dessa rede: <a href="https://www.facebook.com/privacy/policy">Meta</a>, <a href="https://policies.google.com/privacy">Google</a>, <a href="https://www.tiktok.com/legal/privacy-policy">TikTok</a>.</p>
 
+  <h3 id="servidor">Servidor de chaves do Cortex Clips</h3>
+  <p>As redes sociais exigem uma chave secreta do aplicativo para concluir o login e para renovar o acesso. Para essa chave não ficar dentro do instalador, onde qualquer pessoa poderia copiá-la, essa etapa passa por um servidor do Cortex Clips hospedado na Cloudflare (<code>cortex-clips-relay</code>). Ele recebe do seu computador o código de autorização ou o código de renovação, acrescenta a chave secreta, repassa o pedido à rede e devolve a resposta (as chaves de acesso da sua conta) direto para o seu computador. O servidor <b>não grava</b> pedidos, respostas nem chaves de acesso e não recebe seus vídeos. Como qualquer serviço na internet, a Cloudflare processa dados técnicos da conexão, como o endereço IP, segundo a <a href="https://www.cloudflare.com/pt-br/privacypolicy/">política de privacidade da Cloudflare</a>. Se você cadastrar o seu próprio app de desenvolvedor no Cortex Clips, o servidor não é usado.</p>
+
   <h2>4. Serviços opcionais que você mesmo configura</h2>
   <ul>
     <li><b>Textos com inteligência artificial:</b> se você cadastrar a sua própria chave do Google Gemini ou de um serviço compatível com OpenAI, o app envia a esse serviço trechos da transcrição e informações do vídeo para sugerir títulos e legendas. Esse envio segue os termos do serviço que você escolheu. Sem chave, o app monta os textos com modelos prontos, sem enviar nada.</li>
@@ -74,7 +77,7 @@
       TikTok → Configurações e privacidade → Segurança → Apps e serviços.</li>
     <li><b>Apagar tudo:</b> desinstale o Cortex Clips (Configurações do Windows → Aplicativos) e apague a pasta <code>%LOCALAPPDATA%\Programs\Cortex Clips</code>. A pasta <code>storage</code>, com seus vídeos e o banco de dados, não é apagada na desinstalação para você não perder trabalho por acidente.</li>
   </ol>
-  <p>O desenvolvedor não guarda nenhum dado seu, então não há nada a apagar do nosso lado. Se mesmo assim quiser confirmar, abra um pedido na <a href="suporte.html">página de suporte</a>.</p>
+  <p>O desenvolvedor não guarda nenhum dado seu (o servidor de chaves não grava nada), então não há nada a apagar do nosso lado. Se mesmo assim quiser confirmar, abra um pedido na <a href="suporte.html">página de suporte</a>.</p>
 
   <h2>7. Segurança</h2>
   <p>As chaves de acesso ficam criptografadas no banco de dados local, com uma chave secreta gerada no seu computador na primeira vez que o app abre. A interface do aplicativo só responde no próprio computador (endereço local) e exige um token de acesso. Mantenha o Windows atualizado e não compartilhe a pasta do aplicativo.</p>

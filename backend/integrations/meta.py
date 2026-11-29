@@ -18,7 +18,7 @@ import httpx
 from backend.core.logs import jarvis
 from backend.services import settings
 
-from .base import Integration, IntegrationError, PublishResult, app_credentials, check, redirect_uri
+from .base import Integration, IntegrationError, PublishResult, app_credentials, check, redirect_uri, relay_token, uses_relay
 
 GRAPH = "https://graph.facebook.com"
 RUPLOAD = "https://rupload.facebook.com"
@@ -57,6 +57,10 @@ class _MetaBase(Integration):
         return f"https://www.facebook.com/{ver()}/dialog/oauth?" + urlencode(q)
 
     def exchange(self, code: str) -> dict:
+        if uses_relay(self.app_key):  # o servidor de chaves já devolve o token longo
+            d = check(relay_token(self.app_key, {"grant_type": "authorization_code", "code": code,
+                                                 "redirect_uri": redirect_uri(self.platform)}), "Token Meta")
+            return {"user_token": d["access_token"], "obtained_at": time.time(), "expires_in": d.get("expires_in")}
         app = app_credentials(self.app_key)
         r = httpx.get(f"{GRAPH}/{ver()}/oauth/access_token", params={
             "client_id": app.get("client_id"), "client_secret": app.get("client_secret"),

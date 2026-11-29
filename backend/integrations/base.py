@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+import time
 
 import httpx
 
@@ -30,9 +31,58 @@ def redirect_uri(platform: str) -> str:
     return f"{base}/api/integrations/oauth/callback/{platform}"
 
 
-def app_credentials(platform: str) -> dict:
-    """Client ID / Secret do app de desenvolvedor (cadastrados em Integrações)."""
+_SECRET_KEYS = ("client_secret",)
+_relay_cache: dict = {"at": 0.0, "data": None}
+
+
+def own_app(platform: str) -> dict:
+    """App de desenvolvedor cadastrado pelo próprio usuário em Integrações (pode estar vazio)."""
     return settings.get_secret(f"secret:app:{platform}") or {}
+
+
+def relay_config(force: bool = False) -> dict:
+    """IDs públicos dos apps do Cortex Clips servidos pelo servidor de chaves (cache de 10 min)."""
+    if not config.RELAY_URL:
+        return {}
+    now = time.time()
+    if not force and _relay_cache["data"] is not None and now - _relay_cache["at"] < 600:
+        return _relay_cache["data"]
+    try:
+        r = httpx.get(f"{config.RELAY_URL.rstrip('/')}/v1/config", timeout=10)
+        data = r.json() if r.status_code == 200 else {}
+    except (httpx.HTTPError, ValueError):
+        data = _relay_cache["data"] or {}
+    _relay_cache.update(at=now, data=data if isinstance(data, dict) else {})
+    return _relay_cache["data"]
+
+
+def uses_relay(platform: str) -> bool:
+    """True quando o app do próprio usuário não tem segredo e o servidor de chaves atende esta rede."""
+    if any(own_app(platform).get(k) for k in _SECRET_KEYS):
+        return False
+    return platform in relay_config()
+
+
+def app_credentials(platform: str) -> dict:
+    """Client ID (e Secret, se for app próprio) do app de desenvolvedor desta rede."""
+    own = own_app(platform)
+    if uses_relay(platform):
+        return {**relay_config().get(platform, {}), **{k: v for k, v in own.items() if k == "config_id"}}
+    return own
+
+
+def app_ready(platform: str) -> bool:
+    own = own_app(platform)
+    return bool(own.get("client_secret")) or uses_relay(platform)
+
+
+def relay_token(platform: str, data: dict) -> httpx.Response:
+    """Troca/renova token pelo servidor de chaves; a resposta tem o mesmo formato da rede."""
+    try:
+        return httpx.post(f"{config.RELAY_URL.rstrip('/')}/v1/{platform}/token",
+                          json={k: str(v) for k, v in data.items() if v}, timeout=40)
+    except httpx.HTTPError as e:
+        raise IntegrationError(f"Servidor de chaves do Cortex Clips indisponível: {e}", retryable=True)
 
 
 # Limite de chamadas da Meta (app, usuário, página): passageiro. NÃO é falta de permissão —

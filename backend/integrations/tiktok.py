@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 
 import httpx
 
-from .base import Integration, IntegrationError, PublishResult, app_credentials, check, redirect_uri
+from .base import Integration, IntegrationError, PublishResult, app_credentials, check, redirect_uri, relay_token, uses_relay
 
 API = "https://open.tiktokapis.com/v2"
 # video.list (métricas) exige o produto Display API; fora até ele ser aprovado.
@@ -44,10 +44,13 @@ class TikTok(Integration):
         return "https://www.tiktok.com/v2/auth/authorize/?" + urlencode(q)
 
     def _token(self, data: dict) -> dict:
-        app = app_credentials(self.platform)
-        r = httpx.post(f"{API}/oauth/token/", data={"client_key": app.get("client_key"),
-                       "client_secret": app.get("client_secret"), **data},
-                       headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=30)
+        if uses_relay(self.platform):
+            r = relay_token(self.platform, data)
+        else:
+            app = app_credentials(self.platform)
+            r = httpx.post(f"{API}/oauth/token/", data={"client_key": app.get("client_key"),
+                           "client_secret": app.get("client_secret"), **data},
+                           headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=30)
         d = check(r, "Token TikTok")
         if "access_token" not in d:
             raise IntegrationError(f"TikTok: {d}", retryable=False, auth=True)
