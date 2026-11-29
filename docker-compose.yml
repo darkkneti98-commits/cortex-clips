@@ -1,0 +1,18 @@
+# Execução opcional em servidor Linux (o uso principal é local no Windows).
+# docker compose up -d   →   http://localhost:8765
+services:
+  dark-media-engine:
+    image: python:3.12-slim
+    working_dir: /app
+    command: >
+      sh -c "apt-get update && apt-get install -y --no-install-recommends ffmpeg libgl1 libglib2.0-0 fonts-dejavu &&
+             pip install --no-cache-dir -r requirements.txt && python backend/main.py"
+    environment:
+      DME_HOST: 0.0.0.0
+      DME_PORT: 8765
+      DME_TIMEZONE: America/Sao_Paulo
+    volumes:
+      - ./:/app
+    ports:
+      - "127.0.0.1:8765:8765"
+    restart: unless-stopped

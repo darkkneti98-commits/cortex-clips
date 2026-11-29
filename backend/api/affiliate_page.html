@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afiliados Shopee — Dark Media Engine</title>
+<style>
+  :root { --bg:#0b0b0c; --card:#151517; --line:#26262a; --text:#e8e8ea; --muted:#8b8b93; --accent:#39ff14; --warn:#ffb020; --bad:#ff4d4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:16px; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  label { display:block; color:var(--muted); font-size:12px; margin:8px 0 4px; }
+  input, textarea { width:100%; background:#0e0e10; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font:inherit; }
+  textarea { min-height:60px; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; }
+  button { background:#232327; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; }
+  button.main { background:var(--accent); color:#000; border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  .msg { color:var(--muted); font-size:13px; } .msg.ok { color:var(--accent); } .msg.err { color:var(--bad); }
+  .switch { display:flex; align-items:center; gap:8px; margin-top:8px; } .switch input { width:auto; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button.on { border-color:var(--accent); color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
+  .item { border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; background:#101012; }
+  .item img { width:100%; aspect-ratio:1; object-fit:cover; background:#000; }
+  .item .body { padding:10px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .item .name { font-size:13px; }
+  .item .meta { color:var(--muted); font-size:12px; }
+  .item .btns { display:flex; gap:6px; margin-top:auto; } .item .btns button { flex:1; padding:6px; font-size:12px; }
+  .tag { font-size:11px; padding:2px 6px; border-radius:6px; border:1px solid var(--line); align-self:flex-start; }
+  .tag.approved { color:var(--accent); border-color:var(--accent); } .tag.rejected { color:var(--bad); border-color:var(--bad); } .tag.pending { color:var(--warn); border-color:var(--warn); }
+  a { color:var(--accent); }
+  .note { color:var(--muted); font-size:12px; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  .empty { color:var(--muted); padding:12px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Afiliados Shopee</h1>
+  <p class="sub">Link de produtos da série no comentário de alguns Reels do Facebook. O vídeo continua sendo a cena; o link entra depois da pergunta, com aviso de afiliado.</p>
+
+  <section>
+    <h2>1. Chaves da API</h2>
+    <div class="row">
+      <div><label>App ID</label><input id="appId" autocomplete="off" placeholder="número do App ID"></div>
+      <div><label>Secret</label><input id="secret" type="password" autocomplete="off" placeholder="chave secreta"></div>
+    </div>
+    <div class="actions">
+      <button class="main" id="saveKeys">Salvar chaves</button>
+      <button id="testKeys">Testar conexão</button>
+      <span class="msg" id="keysMsg"></span>
+    </div>
+    <p class="note">As chaves ficam criptografadas no seu PC. Pegue em affiliate.shopee.com.br → Open API.</p>
+  </section>
+
+  <section>
+    <h2>2. Como postar</h2>
+    <div class="switch"><input type="checkbox" id="enabled"><label for="enabled" style="margin:0;color:var(--text)">Ligado — comentar link de afiliado nos Reels</label></div>
+    <div class="row">
+      <div><label>1 link a cada quantos Reels</label><input id="everyN" type="number" min="1" max="20"></div>
+      <div><label>Nota mínima do produto</label><input id="minRating" type="number" step="0.1" min="0" max="5"></div>
+      <div><label>Vendas mínimas</label><input id="minSales" type="number" min="0"></div>
+    </div>
+    <label>Palavras de busca (uma por linha)</label>
+    <textarea id="keywords"></textarea>
+    <div class="switch"><input type="checkbox" id="approval"><label for="approval" style="margin:0;color:var(--text)">Produto novo só entra depois que eu aprovar</label></div>
+    <div class="actions"><button class="main" id="saveCfg">Salvar</button><span class="msg" id="cfgMsg"></span></div>
+  </section>
+
+  <section>
+    <h2>3. Produtos</h2>
+    <div class="actions" style="margin-top:0;margin-bottom:12px">
+      <button class="main" id="refresh">Buscar produtos agora</button><span class="msg" id="refMsg"></span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+    <div id="blocked" class="note"></div>
+    <p class="note">Cuidado com cópia sem licença: prefira lojas oficiais e produtos que dizem ser licenciados. Só os aprovados vão para os comentários.</p>
+  </section>
+
+  <section>
+    <h2>4. Vendas (30 dias)</h2>
+    <div class="actions" style="margin-top:0"><button id="loadSales">Atualizar vendas</button><span class="msg" id="salesMsg"></span></div>
+    <div id="sales"></div>
+  </section>
+</main>
+<script>
+const TOKEN = "%%DME_TOKEN%%";
+const $ = id => document.getElementById(id);
+let state = { config: {}, catalog: [] }, tab = "pending";
+const LABEL = { pending: "Para revisar", approved: "Aprovados", rejected: "Recusados" };
+
+async function api(path, opts = {}) {
+  const r = await fetch("/api/affiliate" + path, { ...opts, headers: { "Content-Type": "application/json", "X-DME-Token": TOKEN, ...(opts.headers || {}) } });
+  let d = null; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((d && d.detail) || ("Erro " + r.status));
+  return d;
+}
+function say(id, text, kind) { const el = $(id); el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }
+const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const pct = v => { v = Number(v || 0); return (v > 1 ? v : v * 100).toFixed(1).replace(".", ",") + "%"; };
+
+async function load() {
+  state = await api("");
+  const c = state.config;
+  $("enabled").checked = !!c.enabled; $("everyN").value = c.every_n; $("minRating").value = c.min_rating;
+  $("minSales").value = c.min_sales; $("keywords").value = (c.keywords || []).join("\n"); $("approval").checked = !!c.require_approval;
+  if (state.has_keys) { $("appId").placeholder = "salvo: " + state.app_id_preview; $("secret").placeholder = "salva (••••)"; }
+  renderBlocked();
+  render();
+}
+function renderBlocked() {
+  const box = $("blocked"); box.replaceChildren();
+  const list = state.blocked_shops || [];
+  if (!list.length) return;
+  box.append("Lojas bloqueadas: ");
+  list.forEach((name, k) => {
+    const b = document.createElement("button"); b.textContent = name + " ✕"; b.style.cssText = "padding:2px 8px;margin:2px;font-size:12px";
+    b.title = "Desbloquear";
+    b.onclick = async () => { await api("/shops/unblock", { method: "POST", body: JSON.stringify({ shop: name }) }); load(); };
+    box.append(b);
+  });
+}
+function render() {
+  const counts = { pending: 0, approved: 0, rejected: 0 };
+  state.catalog.forEach(i => counts[i.status] = (counts[i.status] || 0) + 1);
+  const tabs = $("tabs"); tabs.replaceChildren();
+  for (const k of ["pending", "approved", "rejected"]) {
+    const b = document.createElement("button"); b.textContent = `${LABEL[k]} (${counts[k] || 0})`;
+    if (k === tab) b.className = "on"; b.onclick = () => { tab = k; render(); }; tabs.append(b);
+  }
+  const grid = $("grid"); grid.replaceChildren();
+  const list = state.catalog.filter(i => i.status === tab);
+  if (!list.length) { const p = document.createElement("div"); p.className = "empty"; p.textContent = tab === "pending" ? "Nada para revisar. Clique em “Buscar produtos agora”." : "Nenhum produto aqui."; grid.append(p); return; }
+  for (const i of list) {
+    const card = document.createElement("div"); card.className = "item";
+    const img = document.createElement("img"); img.loading = "lazy"; img.alt = ""; if (i.image) img.src = i.image; card.append(img);
+    const body = document.createElement("div"); body.className = "body";
+    const tag = document.createElement("span"); tag.className = "tag " + i.status; tag.textContent = LABEL[i.status]; body.append(tag);
+    const name = document.createElement("div"); name.className = "name"; name.textContent = i.name; body.append(name);
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.textContent = `${brl(i.price)} · comissão ${pct(i.commission_rate)} · ${i.sales} vendas · ★ ${Number(i.rating || 0).toFixed(1)} · usado ${i.uses || 0}x`; body.append(meta);
+    const shop = document.createElement("div"); shop.className = "meta"; shop.textContent = i.shop || ""; body.append(shop);
+    const a = document.createElement("a"); a.href = i.product_link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Ver na Shopee"; a.className = "meta"; body.append(a);
+    const btns = document.createElement("div"); btns.className = "btns";
+    const mk = (txt, st, main) => { const b = document.createElement("button"); b.textContent = txt; if (main) b.className = "main";
+      b.onclick = async () => { b.disabled = true; try { await api("/items/" + encodeURIComponent(i.item_id), { method: "POST", body: JSON.stringify({ status: st }) }); i.status = st; render(); } catch (e) { alert(e.message); b.disabled = false; } };
+      return b; };
+    if (i.status !== "approved") btns.append(mk("Aprovar", "approved", true));
+    if (i.status !== "rejected") btns.append(mk("Recusar", "rejected"));
+    if (i.shop) { const bl = document.createElement("button"); bl.textContent = "Bloquear loja"; bl.title = "Loja de férias, cópia ou ruim: recusa todos os produtos dela";
+      bl.onclick = async () => { if (!confirm(`Bloquear a loja “${i.shop}”? Todos os produtos dela saem da lista.`)) return;
+        try { await api("/shops/block", { method: "POST", body: JSON.stringify({ shop: i.shop }) }); await load(); } catch (e) { alert(e.message); } };
+      btns.append(bl); }
+    body.append(btns); card.append(body); grid.append(card);
+  }
+}
+$("saveKeys").onclick = async () => {
+  try { await api("/keys", { method: "PUT", body: JSON.stringify({ app_id: $("appId").value, secret: $("secret").value }) });
+    $("appId").value = ""; $("secret").value = ""; say("keysMsg", "Chaves salvas.", "ok"); load(); } catch (e) { say("keysMsg", e.message, "err"); }
+};
+$("testKeys").onclick = async () => {
+  say("keysMsg", "Testando…");
+  try { const d = await api("/test", { method: "POST" }); say("keysMsg", "Conectado ✔ " + (d.sample[0] ? "Ex.: " + d.sample[0] : ""), "ok"); } catch (e) { say("keysMsg", e.message, "err"); }
+};
+$("saveCfg").onclick = async () => {
+  const values = { enabled: $("enabled").checked, every_n: Number($("everyN").value || 4), min_rating: Number($("minRating").value || 0),
+    min_sales: Number($("minSales").value || 0), keywords: $("keywords").value.split("\n"), require_approval: $("approval").checked };
+  try { state.config = await api("/config", { method: "PUT", body: JSON.stringify({ values }) }); say("cfgMsg", "Salvo.", "ok"); } catch (e) { say("cfgMsg", e.message, "err"); }
+};
+$("refresh").onclick = async () => {
+  say("refMsg", "Buscando na Shopee…"); $("refresh").disabled = true;
+  try { const d = await api("/refresh", { method: "POST" }); say("refMsg", `${d.found} produto(s) da série encontrados, ${d.added} novo(s).`, "ok"); tab = "pending"; await load(); }
+  catch (e) { say("refMsg", e.message, "err"); } finally { $("refresh").disabled = false; }
+};
+$("loadSales").onclick = async () => {
+  say("salesMsg", "Lendo vendas…");
+  try {
+    const d = await api("/sales?days=30"); say("salesMsg", `${d.orders} pedido(s) · comissão ${brl(d.commission)}`, "ok");
+    const box = $("sales"); box.replaceChildren();
+    const rows = Object.entries(d.by_post || {}).sort((a, b) => b[1].commission - a[1].commission);
+    if (!rows.length) { const p = document.createElement("div"); p.className = "empty"; p.textContent = "Nenhuma venda ligada a um Reel ainda."; box.append(p); return; }
+    const t = document.createElement("table"); t.innerHTML = "<tr><th>Post</th><th>Pedidos</th><th>Comissão</th></tr>";
+    for (const [pid, v] of rows) { const tr = document.createElement("tr");
+      for (const val of ["#" + pid, v.orders, brl(v.commission)]) { const td = document.createElement("td"); td.textContent = val; tr.append(td); } t.append(tr); }
+    box.append(t);
+  } catch (e) { say("salesMsg", e.message, "err"); }
+};
+load().catch(e => alert("Não consegui carregar: " + e.message));
+</script>
+</body>
+</html>

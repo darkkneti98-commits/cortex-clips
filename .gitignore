@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+storage/
+logs/
+backups/
+tools/
+*.pyc
+manutencao/

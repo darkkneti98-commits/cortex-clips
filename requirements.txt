@@ -1,0 +1,15 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+pydantic>=2.7
+python-multipart>=0.0.9
+python-dotenv>=1.0
+cryptography>=42
+httpx>=0.27
+apscheduler>=3.10,<4
+pillow>=10.3
+numpy>=1.26
+opencv-python-headless>=4.9
+scenedetect>=0.6.4
+faster-whisper>=1.0.3
+pytest>=8
