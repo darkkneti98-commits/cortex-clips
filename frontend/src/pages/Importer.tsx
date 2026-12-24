@@ -83,6 +83,7 @@ export default function Importer() {
             <Field label="URL direta de arquivo" hint="Link direto para .mp4 de fonte autorizada (seu Drive/CDN, bancos livres). Páginas de redes sociais e conteúdo protegido não são baixados.">
               <div className="flex gap-2"><input className="inp" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/video.mp4" /><button className="btn" disabled={!url} onClick={fromUrl}>Baixar</button></div>
             </Field>
+            <p className="text-[11px] text-muted">Vídeo já editado? Crie a pasta <b>Vídeos\Cortex Clips - prontos</b> e salve nela o seu .mp4 (e, se quiser, a legenda num .txt com o mesmo nome). Ele entra sem ser editado de novo e vira um post do TikTok esperando a sua confirmação no Calendário.</p>
             <p className="text-[11px] text-muted">Também é possível enviar pela extensão do Chrome (pasta <b>browser_extension</b>).</p>
           </div>
         </Panel>

@@ -28,7 +28,7 @@ Clique em uma etapa para ir direto à tela dela.
 | Etapa | Tela | O que fazer |
 |---|---|---|
 | 0 | **Meus perfis** | Crie o perfil (nome, nicho, redes, horários). O perfil escolhido no topo vale para todas as telas. |
-| 1 | **Importação** | Arraste vídeos, importe uma pasta, uma URL direta ou use a extensão do Chrome. Cada envio vira um lote. |
+| 1 | **Importação** | Arraste vídeos, importe uma pasta, uma URL direta ou use a extensão do Chrome. Cada envio vira um lote. Vídeos já editados salvos em `Vídeos\Cortex Clips - prontos` entram sem nova edição e esperam a sua confirmação para o TikTok. |
 | 2 | **Biblioteca de vídeos** | Filtre *Novos / Já editados*. Selecione e escolha **Analisar e cortar** (IA) ou **Usar inteiros**. |
 | 3 | **Editor de vídeos** | Template, capa, legendas, logo e áudio. **Processar vídeos** renderiza em segundo plano. |
 | 4 | **Inteligência artificial** | **Aprovação rápida**: assista, marque e aprove. **Editar textos**: ajuste título, legenda e hashtags. |

@@ -5,7 +5,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 from backend.core import config
 from backend.core.logs import jarvis
-from backend.services import affiliate, backup, engagement, maintenance, pipeline, publisher, settings
+from backend.services import affiliate, backup, engagement, maintenance, pipeline, publisher, ready, settings
 
 _sched: BackgroundScheduler | None = None
 
@@ -20,6 +20,7 @@ def start() -> None:
                    id="autopilot")
     _sched.add_job(publisher.collect_metrics, "interval", minutes=int(settings.get("metrics_interval_min") or 180),
                    id="metrics")
+    _sched.add_job(ready.tick, "interval", minutes=2, id="ready")
     _sched.add_job(engagement.tick, "interval", minutes=5, id="engagement")
     _sched.add_job(lambda: settings.get("backup_daily") and backup.run_backup(), "cron", hour=3, minute=17, id="backup")
     _sched.add_job(maintenance.run, "cron", hour=6, minute=0, id="maintenance", misfire_grace_time=3600)

@@ -53,6 +53,15 @@ def save_app(app_key: str, data: AppIn):
     return {"ok": True}
 
 
+@router.delete("/apps/{app_key}")
+def delete_app(app_key: str):
+    """Remove as chaves próprias desta rede: o app volta a usar o servidor de chaves do Cortex Clips."""
+    if app_key not in ("meta", "youtube", "tiktok"):
+        raise HTTPException(400, "App inválido")
+    settings.set_secret(f"secret:app:{app_key}", None)
+    return {"ok": True, "relay": uses_relay(app_key)}
+
+
 @router.get("/accounts")
 def list_accounts(profile_id: int | None = None, db: Session = Depends(get_db)):
     q = db.query(Account)

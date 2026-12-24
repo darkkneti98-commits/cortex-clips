@@ -31,6 +31,11 @@ export default function Integrations() {
     try { await api.put(`/api/integrations/apps/${k}`, { values: vals[k] || {} }); toast("Credenciais salvas (criptografadas)"); setVals({ ...vals, [k]: {} }); reloadPlats(); }
     catch (e: any) { toast(e.message, "err"); }
   };
+  const removeApp = async (k: string) => {
+    if (!confirm("Remover as suas chaves desta rede? O app volta a usar o servidor do Cortex Clips, quando disponível. Depois, reconecte a conta.")) return;
+    try { await api.del(`/api/integrations/apps/${k}`); toast("Chaves removidas"); setVals({ ...vals, [k]: {} }); reloadPlats(); }
+    catch (e: any) { toast(e.message, "err"); }
+  };
   const add = async () => {
     const info = plats?.find((p) => p.platform === newPlat);
     await api.post("/api/integrations/accounts", { profile_id: current.id, platform: newPlat, publish_mode: info?.api ? "api" : "assisted" });
@@ -70,6 +75,7 @@ export default function Integrations() {
                   {APP_FIELDS[k].map((f) => <Field key={f.key} label={f.label}><input className="inp" type={f.key.includes("secret") ? "password" : "text"} placeholder={p?.app_preview?.[f.key] || ""}
                     value={vals[k]?.[f.key] || ""} onChange={(e) => setVals({ ...vals, [k]: { ...(vals[k] || {}), [f.key]: e.target.value } })} /></Field>)}
                   <button className="btn w-full" onClick={() => saveApp(k)}>Salvar</button>
+                  {p?.app_configured && <button className="btn btn-danger w-full" onClick={() => removeApp(k)}>Remover minhas chaves</button>}
                 </div>
                 <div className="mt-2 space-y-1 text-[11px] text-muted">
                   {relevant.map((r) => <div key={r.platform}>Redirect {PLATFORM_LABEL[r.platform]}: <code className="select-all break-all text-cyan-hud">{r.redirect_uri}</code></div>)}
